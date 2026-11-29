@@ -1,7 +1,12 @@
 /* Shared, sitemap-driven portfolio showcase used on the home page and portfolio directory. */
 (() => {
   const hosts = [...document.querySelectorAll("[data-portfolio-showcase]")];
-  if (!hosts.length || !window.siteCatalogReady) return;
+  const teamPortfolioHosts = [
+    ...document.querySelectorAll("[data-team-portfolio-links]"),
+  ];
+  if ((!hosts.length && !teamPortfolioHosts.length) || !window.siteCatalogReady) {
+    return;
+  }
 
   const portfolioRoot = new URL(
     "pages/portfolio/",
@@ -91,8 +96,44 @@
     return card;
   };
 
+  const createTeamPortfolioLink = (page) => {
+    const link = document.createElement("a");
+    link.className = "portfolio-avatar";
+    link.href = page.url;
+    link.setAttribute("aria-label", `Visit ${page.label}`);
+    link.title = page.label;
+
+    const logoUrl = page.logo || page.image;
+    if (logoUrl) {
+      const logo = document.createElement("img");
+      logo.src = logoUrl;
+      logo.alt = "";
+      logo.width = 24;
+      logo.height = 24;
+      logo.loading = "lazy";
+      logo.decoding = "async";
+      link.append(logo);
+    } else {
+      link.textContent = page.directoryTitle
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((word) => word[0])
+        .join("")
+        .toUpperCase();
+    }
+
+    return link;
+  };
+
   window.siteCatalogReady.then((catalog) => {
     const pages = catalog.filter(isPortfolioPage);
+    const teamPages = pages.filter((page) => page.portfolioGroup === "team");
+    teamPortfolioHosts.forEach((host) => {
+      const links = teamPages.map(createTeamPortfolioLink);
+      if (links.length) host.replaceChildren(...links);
+    });
+
     hosts.forEach((host) => {
       const section = document.createElement("section");
       section.className = "section container portfolio-showcase";

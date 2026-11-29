@@ -82,6 +82,7 @@
   display: block;
   padding: 9px 12px;
   border-radius: 7px;
+  white-space: nowrap;
 }
 .nav-menu a:hover {
   background: #202d3b;

@@ -51,6 +51,12 @@
   document.querySelectorAll("[data-site-header]").forEach((node) => node.outerHTML = header);
   document.querySelectorAll("[data-site-footer]").forEach((node) => node.outerHTML = footer);
 
+  if (!window.MOB_EXTRA_SITE_CONFIG) {
+    const siteConfigScript = document.createElement("script");
+    siteConfigScript.src = path("assets/js/site-config.js");
+    document.body.append(siteConfigScript);
+  }
+
   const themeToggle = document.querySelector("[data-theme-toggle]");
   const themeMenu = document.querySelector("[data-theme-menu]");
   const themeChoices = document.querySelectorAll("[data-theme-choice]");
@@ -124,7 +130,7 @@
   document.body.append(reviewBootstrap);
 
   const getMeta = (doc, name) => doc.querySelector(`meta[name="${name}"]`)?.content?.trim() || "";
-  const catalogCacheKey = `mob-extra:site-catalog:v4:${siteRoot.pathname}`;
+  const catalogCacheKey = `mob-extra:site-catalog:v5:${siteRoot.pathname}`;
   const catalogCacheTtl = 5 * 60 * 1000;
   let catalogCacheWarningShown = false;
 

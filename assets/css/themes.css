@@ -96,6 +96,10 @@ html[data-theme="light"] .resource-row p {
   color: #607387;
 }
 
+html[data-theme="light"] .console-views {
+  color: #607387;
+}
+
 html[data-theme="light"] .hub-card {
   border-color: #c2ced8;
 }
