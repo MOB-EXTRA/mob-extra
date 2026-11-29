@@ -6,6 +6,13 @@
   backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--line);
 }
+
+@media (max-width: 640px) {
+  html[data-live-site-preview="true"] .site-header {
+    position: static;
+  }
+}
+
 .nav-wrap {
   height: 78px;
   display: flex;

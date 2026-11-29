@@ -8,7 +8,7 @@ This portfolio is included as a standalone, static site inside MOB EXTRA. It kee
 - `assets/css/style.css` imports the focused files in `assets/css/modules/`.
 - `assets/js/` contains the portfolio’s separate site behaviors.
 - `assets/img/` contains the portfolio imagery and identity assets.
-- `works/` contains project metadata, gallery data, and thumbnails.
+- `works/` contains metadata for locally maintained projects. Shared project data and screenshots load from the `team-user-1` shared-data repository index.
 - `legal/index.html` contains the portfolio policy page.
 
 Edit these files directly. The portfolio is plain HTML, CSS, JavaScript, and JSON, so it does not require Node.js, npm, or a build step. Use any static file preview server to review changes.

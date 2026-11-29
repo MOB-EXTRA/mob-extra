@@ -24,6 +24,7 @@
     <meta name="nav-label" content="Engr. Carl Vincent Cagatin" />
     <meta name="portfolio-group" content="team" />
     <meta name="mob-extra-portfolio" content="carl" />
+    <meta name="shared-portfolio-owner" content="team-user-3" />
     <meta
       name="nav-description"
       content="Carl Vincent Cagatin is a licensed civil engineer with practical experience in construction operations, site coordination, technical documentation, and structural project execution for clients."
@@ -471,81 +472,10 @@
               ></span>
             </a>
           </div>
-          <p
-            style="
-              color: var(--muted);
-              font-size: 12px;
-              font-style: italic;
-              margin-bottom: 8px;
-            "
-          >
-            This portfolio is still under development, so all listed projects,
-            locations, budgets, floor areas, dates, scopes, and sample
-            deliverables are unverified placeholder examples created solely for
-            layout and filter testing rather than real completed builds.
+          <p class="build-data-note" data-project-load-status role="status">
+            Loading projects from the shared portfolio repository…
           </p>
-          <div class="builds-grid">
-            <!-- BUILD 1 -->
-            <article
-              class="build-card"
-              data-category="Residential House"
-              data-location="Dipolog City, Zamboanga del Norte"
-              data-budget="₱2.5M – ₱5.0M"
-              data-year="2026"
-              data-scope="Supervision · BOQ"
-            >
-              <div class="build-media">
-                <img
-                  src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80"
-                  alt="Finished modern residential house build"
-                  loading="lazy"
-                />
-                <span class="build-status">
-                  <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                  Completed
-                </span>
-              </div>
-
-              <div class="build-content">
-                <div class="build-kicker-line">
-                  <span>Residential House</span>
-                  <span>145 sqm</span>
-                </div>
-                <h3>Modern Single-Family Residence</h3>
-                <p class="build-summary">
-                  Structural supervision, material coordination, and
-                  cost-disciplined execution.
-                </p>
-
-                <div class="build-meta-grid">
-                  <div class="meta-cell">
-                    <span>Location</span>
-                    <strong>Dipolog City, Zamboanga del Norte</strong>
-                  </div>
-                  <div class="meta-cell">
-                    <span>Budget</span>
-                    <strong>₱2.5M – ₱5.0M</strong>
-                  </div>
-                  <div class="meta-cell">
-                    <span>Finished</span>
-                    <strong>Sep 2026</strong>
-                  </div>
-                  <div class="meta-cell">
-                    <span>Scope</span>
-                    <strong>Supervision · BOQ</strong>
-                  </div>
-                </div>
-
-                <div class="build-footer">
-                  <span class="build-note">QA/QC & Code Checked</span>
-                  <a href="#contact" class="build-inquire-link">
-                    Inquire
-                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                  </a>
-                </div>
-              </div>
-            </article>
-
+          <div class="builds-grid" data-shared-portfolio-projects hidden>
             <!-- BUILD 2 -->
             <article
               class="build-card"
@@ -1014,6 +944,7 @@
     <script src="../../../../assets/js/site-config.js"></script>
     <script src="assets/js/script.js"></script>
     <script src="assets/js/animations.js"></script>
+    <script src="../../../../assets/js/server/shared-data.js"></script>
     <script src="assets/js/filter-recent-projects.js"></script>
     <script defer src="../../../../assets/js/scroll-header.js"></script>
     <script defer src="../../../../assets/js/portfolio-return.js"></script>

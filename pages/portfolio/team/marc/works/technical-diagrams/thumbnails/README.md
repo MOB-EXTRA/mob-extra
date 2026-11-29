@@ -1,1 +1,1 @@
-Place this project's background thumbnail here as `1.png`. This filename is local to this project folder and can be reused by other works.
+Place this project's background thumbnail in this folder, then set its relative path in the project's `thumbnail` field in `project.json`.

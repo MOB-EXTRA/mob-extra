@@ -3,7 +3,5 @@
   "title": "Technical diagrams",
   "eyebrow": "TECHNICAL DESIGN",
   "description": "Clear system diagrams and technical documentation that make complex requirements easier to understand and use.",
-  "category": "DIAGRAMS · DOCUMENTATION",
-  "thumbnail": "thumbnails/1.png",
-  "thumbnailAlt": "Technical diagrams background"
+  "category": "DIAGRAMS · DOCUMENTATION"
 }

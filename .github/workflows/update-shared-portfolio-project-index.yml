@@ -1,0 +1,53 @@
+name: Update shared portfolio project index
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/update-shared-portfolio-project-index.yml"
+      - "scripts/generate-shared-portfolio-project-index.js"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shared-portfolio-project-index
+  cancel-in-progress: false
+
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read project paths from shared-data Git trees
+        shell: bash
+        run: |
+          set -euo pipefail
+          for number in 1 2 3; do
+            repository="https://github.com/MOB-EXTRA/MOBEXTRA.github.shared-data-repo.${number}.git"
+            checkout="$RUNNER_TEMP/shared-data-${number}"
+            git clone --depth=1 --filter=blob:none --no-checkout "$repository" "$checkout"
+            git -C "$checkout" ls-tree -r --name-only HEAD -- portfolio/ > "$RUNNER_TEMP/shared-data-${number}-files.txt"
+          done
+
+      - name: Generate static project index
+        run: >-
+          node scripts/generate-shared-portfolio-project-index.js
+          "$RUNNER_TEMP/shared-data-1-files.txt"
+          "$RUNNER_TEMP/shared-data-2-files.txt"
+          "$RUNNER_TEMP/shared-data-3-files.txt"
+
+      - name: Commit index changes
+        run: |
+          if git diff --quiet -- assets/data/shared-portfolio-project-index.json; then
+            echo "The shared project index is up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/shared-portfolio-project-index.json
+          git commit -m "Update shared portfolio project index"
+          git push

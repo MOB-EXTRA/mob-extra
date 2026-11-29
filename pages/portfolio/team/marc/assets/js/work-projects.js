@@ -1,4 +1,54 @@
-/* Fills project cards from the editable works manifest and project metadata. */
+/* Fills local work cards and loads Marc's shared project photos. */
+function configureLiveSitePreviewNavigation() {
+  const preview = document.querySelector("[data-live-site-preview]");
+  if (!preview) return;
+
+  function setTopLevelLinkTargets() {
+    const previewDocument = preview.contentDocument;
+    if (!previewDocument?.head || !previewDocument.documentElement) {
+      console.warn(
+        "MOB EXTRA live preview navigation could not access the same-origin page.",
+      );
+      return;
+    }
+
+    previewDocument.documentElement.dataset.liveSitePreview = "true";
+
+    const rootStyle = previewDocument.documentElement.style;
+    const scrollBehavior = rootStyle.scrollBehavior;
+    rootStyle.scrollBehavior = "auto";
+    preview.contentWindow.scrollTo(0, 0);
+    rootStyle.scrollBehavior = scrollBehavior;
+
+    let base = previewDocument.head.querySelector("base");
+    if (!base) {
+      base = previewDocument.createElement("base");
+      previewDocument.head.prepend(base);
+    }
+    base.target = "_top";
+
+    if (previewDocument.documentElement.dataset.previewNavigationConfigured) return;
+    previewDocument.documentElement.dataset.previewNavigationConfigured = "true";
+    previewDocument.addEventListener(
+      "click",
+      (event) => {
+        const link = event.target?.closest?.("a[href]");
+        if (link && link.target.toLowerCase() !== "_blank") {
+          link.target = "_top";
+        }
+      },
+      true,
+    );
+  }
+
+  preview.addEventListener("load", setTopLevelLinkTargets);
+  if (preview.contentDocument?.readyState === "complete") {
+    setTopLevelLinkTargets();
+  }
+}
+
+configureLiveSitePreviewNavigation();
+
 function sizeWorkActionButtons() {
   document.querySelectorAll(".work-card .round-link").forEach((button) => {
     const label = button.querySelector(".round-link-copy");
@@ -14,13 +64,13 @@ sizeWorkActionButtons();
 window.addEventListener("resize", sizeWorkActionButtons, { passive: true });
 document.fonts?.ready?.then(sizeWorkActionButtons).catch(() => {});
 
-function setWorkThumbnail(thumbnail, thumbnailPath) {
+function setWorkThumbnail(thumbnail, thumbnailUrl) {
   const fallback = window.SITE_CONFIG?.assets?.portfolioLogo ||
     window.SITE_CONFIG?.assets?.portfolioIcon ||
     window.SITE_CONFIG?.assets?.fallbackSiteIcon;
 
-  if (thumbnailPath) {
-    thumbnail.src = new URL(thumbnailPath, document.baseURI).href;
+  if (thumbnailUrl) {
+    thumbnail.src = thumbnailUrl;
   } else if (fallback) {
     thumbnail.classList.add("is-favicon");
     thumbnail.src = window.getSiteAssetUrl?.(fallback) || fallback;
@@ -29,30 +79,24 @@ function setWorkThumbnail(thumbnail, thumbnailPath) {
   }
 }
 
+function setSharedProjectFields(card, project) {
+  card.querySelectorAll("[data-shared-project-field]").forEach((field) => {
+    const value = project[field.dataset.sharedProjectField];
+    if (typeof value === "string" && value.trim()) {
+      field.textContent = value.trim();
+    }
+  });
+}
+
 async function initializeWorkProjects() {
   try {
     const manifestResponse = await fetch("works/manifest.json");
     if (!manifestResponse.ok) throw new Error("Could not load the work manifest.");
     const manifest = await manifestResponse.json();
-    let thumbnailManifest = {};
-
-    try {
-      const thumbnailManifestResponse = await fetch("works/thumbnail-manifest.json");
-      if (thumbnailManifestResponse.ok) thumbnailManifest = await thumbnailManifestResponse.json();
-    } catch {
-      // A missing generated thumbnail manifest means every project uses the fallback logo.
-    }
-
-    let galleryManifest = {};
-    try {
-      const galleryManifestResponse = await fetch("works/gallery-manifest.json");
-      if (galleryManifestResponse.ok) galleryManifest = await galleryManifestResponse.json();
-    } catch {
-      // Galleries remain usable when no optional screenshot manifest is available.
-    }
 
     const galleryDialog = document.querySelector(".work-gallery-dialog");
     const galleryTitle = galleryDialog?.querySelector("[data-gallery-title]");
+    const galleryCount = galleryDialog?.querySelector("[data-gallery-count]");
     const galleryBody = galleryDialog?.querySelector("[data-gallery-body]");
     const galleryViewer = galleryDialog?.querySelector("[data-gallery-viewer]");
     const viewerImage = galleryViewer?.querySelector("[data-viewer-image]");
@@ -63,7 +107,6 @@ async function initializeWorkProjects() {
     let activeGalleryProject = null;
     let activeImageIndex = 0;
     let activeGalleryThumbnail = null;
-
     function updateGalleryViewer() {
       const imagePath = activeGalleryImages[activeImageIndex];
       if (!imagePath || !viewerImage) return;
@@ -92,6 +135,9 @@ async function initializeWorkProjects() {
     function renderProjectGallery(project, images = []) {
       if (!galleryDialog || !galleryTitle || !galleryBody) return;
       galleryTitle.textContent = project.title || "Project screenshots";
+      if (galleryCount) {
+        galleryCount.textContent = `${String(images.length).padStart(2, "0")} ${images.length === 1 ? "IMAGE" : "IMAGES"}`;
+      }
       galleryBody.replaceChildren();
       activeGalleryProject = project;
       activeGalleryImages = images;
@@ -116,7 +162,10 @@ async function initializeWorkProjects() {
           image.alt = `${project.title || "Project"} screenshot ${index + 1}`;
           image.loading = "lazy";
           image.addEventListener("error", () => previewButton.remove(), { once: true });
-          previewButton.append(image);
+          const caption = document.createElement("span");
+          caption.className = "work-gallery-caption";
+          caption.textContent = `SCREENSHOT ${String(index + 1).padStart(2, "0")}`;
+          previewButton.append(image, caption);
           previewButton.addEventListener("click", () => {
             activeGalleryThumbnail = previewButton;
             openGalleryViewer(index);
@@ -180,6 +229,88 @@ async function initializeWorkProjects() {
       closeGalleryViewer();
     });
 
+    async function loadSharedProjectAssets() {
+      const ownerId = document
+        .querySelector('meta[name="shared-portfolio-owner"]')
+        ?.content.trim();
+      if (!ownerId) return;
+      if (!window.MobExtraDataClient) {
+        throw new Error("The shared data client is not loaded.");
+      }
+
+      const cardIdsBySlug = {
+        "boq-excel-template": "boq-workflow-assistant",
+        "vile-tempest-official-site": "vile-tempest-official-site",
+      };
+      const result =
+        await window.MobExtraDataClient.loadPortfolioProjects(ownerId);
+
+      result.projects.forEach(({ project, imageFiles, assetBaseUrl }) => {
+        const cardId = cardIdsBySlug[project.slug];
+        if (!cardId) return;
+        const card = document.querySelector(
+          `[data-project-id="${cardId}"]`,
+        );
+        if (!card) return;
+
+        setSharedProjectFields(card, project);
+        const availableImages = imageFiles.length ? imageFiles : project.images;
+        const imageUrls = availableImages.map(
+          (filename) => new URL(encodeURIComponent(filename), assetBaseUrl).href,
+        );
+        const coverStem = project.coverImage.replace(/\.[^.]+$/, "").toLowerCase();
+        const coverImage =
+          availableImages.find(
+            (filename) => filename.toLowerCase() === project.coverImage.toLowerCase(),
+          ) ||
+          availableImages.find(
+            (filename) =>
+              filename.replace(/\.[^.]+$/, "").toLowerCase() === coverStem,
+          ) ||
+          availableImages[0];
+        const thumbnail = card.querySelector("[data-work-thumbnail]");
+        if (thumbnail) {
+          thumbnail.addEventListener(
+            "error",
+            () => {
+              const fallback = window.SITE_CONFIG?.assets?.portfolioLogo ||
+                window.SITE_CONFIG?.assets?.portfolioIcon ||
+                window.SITE_CONFIG?.assets?.fallbackSiteIcon;
+              if (fallback && !thumbnail.classList.contains("is-favicon")) {
+                thumbnail.classList.add("is-favicon");
+                thumbnail.src =
+                  window.getSiteAssetUrl?.(fallback) || fallback;
+              } else {
+                thumbnail.hidden = true;
+              }
+            },
+            { once: true },
+          );
+          const thumbnailUrl =
+            cardId === "boq-workflow-assistant" && coverImage
+              ? new URL(encodeURIComponent(coverImage), assetBaseUrl).href
+              : "";
+          setWorkThumbnail(thumbnail, thumbnailUrl);
+        }
+
+        card.querySelectorAll("[data-work-gallery-trigger]").forEach((trigger) => {
+          trigger.setAttribute("aria-label", `View ${project.title} screenshots`);
+          trigger.hidden = !imageUrls.length;
+          if (!imageUrls.length) return;
+          trigger.addEventListener("click", () => {
+            renderProjectGallery(project, imageUrls);
+          });
+        });
+      });
+
+      if (result.errors.length) {
+        console.warn(
+          "Some Marc portfolio projects could not be loaded from shared data.",
+          result.errors,
+        );
+      }
+    }
+
     await Promise.all(
       manifest.projects.map(async (metadataPath) => {
         try {
@@ -192,44 +323,6 @@ async function initializeWorkProjects() {
           card.querySelectorAll("[data-project-field]").forEach((field) => {
             const value = project[field.dataset.projectField];
             if (value) field.textContent = value;
-          });
-
-          const siteUrl = project.siteUrl;
-          if (siteUrl) {
-            document.querySelectorAll(`[data-project-link="${project.id}"]`).forEach((link) => {
-              link.href = siteUrl;
-            });
-          }
-
-          card.querySelectorAll("[data-work-gallery-trigger]").forEach((trigger) => {
-            if (siteUrl) {
-              trigger.hidden = true;
-              return;
-            }
-            trigger.addEventListener("click", () => {
-              renderProjectGallery(project, galleryManifest[project.id] || []);
-            });
-          });
-
-          document.querySelectorAll(`[data-project-site-icon="${project.id}"]`).forEach((siteIcon) => {
-            const portfolioLogo = window.SITE_CONFIG?.assets?.portfolioLogo ||
-              window.SITE_CONFIG?.assets?.portfolioIcon ||
-              window.SITE_CONFIG?.assets?.fallbackSiteIcon;
-            const projectFolder = new URL(".", new URL(metadataPath, document.baseURI));
-            const iconUrl = project.siteIcon
-              ? new URL(project.siteIcon, projectFolder).href
-              : siteUrl
-                ? new URL("favicon.ico", new URL(".", siteUrl)).href
-                : portfolioLogo;
-
-            siteIcon.addEventListener("error", () => {
-              if (portfolioLogo) siteIcon.src = window.getSiteAssetUrl?.(portfolioLogo) || portfolioLogo;
-            }, { once: true });
-            if (iconUrl) siteIcon.src = iconUrl;
-          });
-
-          document.querySelectorAll(`[data-project-name="${project.id}"]`).forEach((element) => {
-            element.textContent = project.title;
           });
 
           const thumbnail = card.querySelector("[data-work-thumbnail]");
@@ -245,13 +338,21 @@ async function initializeWorkProjects() {
                 thumbnail.hidden = true;
               }
             }, { once: true });
-            setWorkThumbnail(thumbnail, thumbnailManifest[project.id]);
+            const projectFolder = new URL(
+              ".",
+              new URL(metadataPath, document.baseURI),
+            );
+            const thumbnailUrl = project.thumbnail
+              ? new URL(project.thumbnail, projectFolder).href
+              : "";
+            setWorkThumbnail(thumbnail, thumbnailUrl);
           }
         } catch (error) {
           console.warn(`Work project could not be initialized: ${metadataPath}`, error);
         }
       }),
     );
+    await loadSharedProjectAssets();
   } catch (error) {
     console.error("Work project details could not be loaded:", error);
   }

@@ -123,3 +123,26 @@
   color: var(--ink);
   margin-top: 22px
 }
+
+.service-directory {
+  background: linear-gradient(145deg, #142936, #162537);
+}
+
+.services-section .service-directory:hover {
+  background: linear-gradient(145deg, #193641, #1a2e42);
+}
+
+.service-directory-label {
+  position: absolute;
+  top: 21px;
+  right: 22px;
+  color: #63d7eb;
+  font: 500 8px var(--mono);
+  letter-spacing: .1em;
+}
+
+.service-directory .service-icon {
+  border-color: #45d3f755;
+  background: #11aeda12;
+  color: #45d3f7;
+}

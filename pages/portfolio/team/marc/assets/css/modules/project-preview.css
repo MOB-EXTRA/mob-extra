@@ -18,6 +18,11 @@
   opacity: .14;
 }
 
+html[data-theme="light"] .visual-sheet > .work-thumbnail-background:not(.is-favicon) {
+  opacity: .72;
+  mix-blend-mode: multiply;
+}
+
 .visual-portal > .work-thumbnail-background {
   z-index: 1;
   opacity: .14;

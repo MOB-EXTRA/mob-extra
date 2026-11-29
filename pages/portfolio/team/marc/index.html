@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta name="mob-extra-portfolio" content="marc" />
+    <meta name="shared-portfolio-owner" content="team-user-1" />
 
     <!-- Google Tag Manager -->
     <script
@@ -328,15 +329,69 @@
           </p>
         </div>
         <div class="work-grid">
+          <article class="work-card work-live-featured" id="project-mob-extra">
+            <div class="work-live-layout">
+              <div class="work-live-copy">
+                <p class="work-type">
+                  FEATURED PLATFORM
+                  <span>CREATED &amp; MAINTAINED BY MARC</span>
+                </p>
+                <h3>MOB EXTRA</h3>
+                <p>
+                  I designed and built MOB EXTRA—a growing platform for gaming
+                  hubs, browser tools, and digital resources. The embedded
+                  preview shows the live homepage; navigation opens pages
+                  directly on MOB EXTRA.
+                </p>
+                <ul class="work-live-tags" aria-label="Platform features">
+                  <li>Gaming hubs</li>
+                  <li>Browser tools</li>
+                  <li>Digital resources</li>
+                </ul>
+                <a
+                  class="work-live-link"
+                  href="../../../../"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Explore MOB EXTRA
+                  <i
+                    class="fa-solid fa-arrow-up-right-from-square"
+                    aria-hidden="true"
+                  ></i>
+                </a>
+              </div>
+              <div class="work-live-preview">
+                <div class="work-live-viewport">
+                  <div class="work-live-browser-bar">
+                    <span
+                      class="work-live-window-controls"
+                      aria-hidden="true"
+                    >
+                      <i></i><i></i><i></i>
+                    </span>
+                    <span class="work-live-address">
+                      <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                      mob-extra.github.io/mob-extra
+                    </span>
+                    <span class="work-live-status">LIVE SITE</span>
+                  </div>
+                  <iframe
+                    src="../../../../index.html"
+                    title="Interactive live preview of the MOB EXTRA homepage"
+                    loading="lazy"
+                    data-live-site-preview
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+          </article>
           <article
             class="work-card work-featured"
             id="project-vile-tempest-official-site"
             data-project-id="vile-tempest-official-site"
           >
-            <div
-              class="work-visual visual-portal"
-              data-project-visual="vile-tempest-official-site"
-            >
+            <div class="work-visual visual-portal">
               <img
                 class="work-thumbnail-background"
                 data-work-thumbnail
@@ -350,30 +405,35 @@
                   ><img
                     class="portal-site-icon"
                     src="assets/img/favicon.png"
-                    data-project-site-icon="vile-tempest-official-site"
                     alt=""
-                  /><span data-project-name="vile-tempest-official-site"
-                    >Vile Tempest Official</span
+                  /><span>Vile Tempest Official</span
                   ></span
                 ><span>PERSONAL SITE · TOOLS</span>
               </div>
               <div class="portal-content">
-                <small data-project-field="eyebrow"
-                  >PERSONAL SITE · PLAYER TOOLS</small
+                <small>PERSONAL SITE · PLAYER TOOLS</small
                 ><strong>VILE<br />TEMPEST</strong
                 ><span class="portal-bar"></span
                 ><a
                   class="portal-link"
-                  data-project-link="vile-tempest-official-site"
-                  href="#"
+                  href="../../../../"
                   target="_blank"
                   rel="noopener noreferrer"
-                  >Visit Vile Tempest
+                  >Visit site
                   <i
                     class="fa-solid fa-arrow-up-right-from-square"
                     aria-hidden="true"
                   ></i
                 ></a>
+                <button
+                  class="portal-link portal-gallery-link"
+                  type="button"
+                  data-work-gallery-trigger
+                  hidden
+                >
+                  <i class="fa-solid fa-images" aria-hidden="true"></i>
+                  View screenshots
+                </button>
               </div>
               <div class="portal-orb"></div>
             </div>
@@ -381,18 +441,17 @@
               <div>
                 <p class="work-type">
                   LIVE PROJECT
-                  <span data-project-field="category">WEB · COMMUNITY</span>
+                  <span>WEB · COMMUNITY</span>
                 </p>
-                <h3 data-project-field="title">Vile Tempest Official</h3>
-                <p data-project-field="description">
+                <h3>Vile Tempest Official</h3>
+                <p>
                   My personal website for player tools, updates, and gaming
                   resources that I create and maintain.
                 </p>
               </div>
               <a
                 class="round-link"
-                data-project-link="vile-tempest-official-site"
-                href="#"
+                href="../../../../"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Visit Vile Tempest Official"
@@ -470,23 +529,16 @@
             </div>
             <div class="work-info">
               <div>
-                <p class="work-type">
-                  PERSONAL EXCEL TEMPLATE
-                  <span data-project-field="category">BILL OF QUANTITIES</span>
-                </p>
-                <h3 data-project-field="title">Bill of quantities template</h3>
-                <p>
-                  A reusable bill of quantities template with an input
-                  workspace, detailed and summary sheets, and a material
-                  database. Start from a personal copy and enter
-                  project-specific quantities and rates.
-                </p>
+                <p class="work-type" data-shared-project-field="type"></p>
+                <h3 data-shared-project-field="title"></h3>
+                <p data-shared-project-field="description"></p>
               </div>
               <button
                 class="round-link"
                 type="button"
                 data-work-gallery-trigger
-                aria-label="View bill of quantities template screenshots"
+                hidden
+                aria-label="View project screenshots"
               >
                 <span class="round-link-copy" aria-hidden="true"
                   >Click here to view</span
@@ -541,19 +593,6 @@
                   of quantities quotations available for your project.
                 </p>
               </div>
-              <button
-                class="round-link"
-                type="button"
-                data-work-gallery-trigger
-                aria-label="View CAD drafting screenshots"
-              >
-                <span class="round-link-copy" aria-hidden="true"
-                  >Click here to view</span
-                >
-                <span class="round-link-icon" aria-hidden="true"
-                  ><i class="fa-solid fa-arrow-right" aria-hidden="true"></i
-                ></span>
-              </button>
             </div>
           </article>
           <article
@@ -598,19 +637,6 @@
                   specific task quicker, clearer, and more reliable.
                 </p>
               </div>
-              <button
-                class="round-link"
-                type="button"
-                data-work-gallery-trigger
-                aria-label="View purpose-built utility screenshots"
-              >
-                <span class="round-link-copy" aria-hidden="true"
-                  >Click here to view</span
-                >
-                <span class="round-link-icon" aria-hidden="true"
-                  ><i class="fa-solid fa-arrow-right" aria-hidden="true"></i
-                ></span>
-              </button>
             </div>
           </article>
           <article class="work-card" data-project-id="technical-diagrams">
@@ -653,19 +679,6 @@
                   complex requirements easier to understand and use.
                 </p>
               </div>
-              <button
-                class="round-link"
-                type="button"
-                data-work-gallery-trigger
-                aria-label="View technical diagram screenshots"
-              >
-                <span class="round-link-copy" aria-hidden="true"
-                  >Click here to view</span
-                >
-                <span class="round-link-icon" aria-hidden="true"
-                  ><i class="fa-solid fa-arrow-right" aria-hidden="true"></i
-                ></span>
-              </button>
             </div>
           </article>
         </div>
@@ -675,20 +688,23 @@
         >
           <div class="work-gallery-window">
             <header class="work-gallery-header">
-              <div>
-                <p class="work-gallery-kicker">PROJECT PREVIEW</p>
+              <div class="work-gallery-heading">
+                <p class="work-gallery-kicker">PROJECT GALLERY</p>
                 <h2 id="work-gallery-title" data-gallery-title>
                   Project screenshots
                 </h2>
               </div>
-              <button
-                class="work-gallery-close"
-                type="button"
-                data-gallery-close
-                aria-label="Close project gallery"
-              >
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-              </button>
+              <div class="work-gallery-actions">
+                <span class="work-gallery-count" data-gallery-count></span>
+                <button
+                  class="work-gallery-close"
+                  type="button"
+                  data-gallery-close
+                  aria-label="Close project gallery"
+                >
+                  <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+              </div>
             </header>
             <div class="work-gallery-body" data-gallery-body></div>
             <div
@@ -842,6 +858,24 @@
                     aria-hidden="true"
                   ></i></span
               ></a>
+            </article>
+            <article class="service-card service-directory">
+              <span class="service-directory-label">MOB EXTRA · SERVICES</span>
+              <div class="service-icon">
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+              </div>
+              <h3>Explore more MOB EXTRA services</h3>
+              <p>
+                Browse professional commissions in BOQ estimating, CAD and
+                SketchUp drafting, programming, web development, and technical
+                tools.
+              </p>
+              <a href="../../../../pages/services/index.html"
+                >View MOB EXTRA services
+                <span
+                  ><i class="fa-solid fa-arrow-right" aria-hidden="true"></i
+                ></span>
+              </a>
             </article>
             <article class="service-card service-note">
               <div class="note-star">
@@ -1009,13 +1043,10 @@
         </p>
         <div class="footer-links" aria-label="Other sites and social channels">
           <a
-            data-project-link="vile-tempest-official-site"
-            href="#"
+            href="../../../../"
             target="_blank"
             rel="noopener noreferrer"
-            ><span data-project-name="vile-tempest-official-site"
-              >Vile Tempest Official</span
-            >
+            >Vile Tempest Official
             <i
               class="fa-solid fa-arrow-up-right-from-square"
               aria-hidden="true"
@@ -1069,6 +1100,7 @@
     <script src="assets/js/navigation.js"></script>
     <script src="assets/js/scroll-reveal.js"></script>
     <script src="assets/js/contact-form.js"></script>
+    <script src="../../../../assets/js/server/shared-data.js"></script>
     <script src="assets/js/work-projects.js"></script>
     <script src="assets/js/proof-floaters.js"></script>
     <script
