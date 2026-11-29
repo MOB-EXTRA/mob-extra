@@ -191,7 +191,7 @@
     if (!visibleCodes.length) {
       const emptyMessage =
         game === "mlbb"
-          ? "This MLBB hub is ready for future code listings. No matching codes are available."
+          ? "No MLBB codes match these filters."
           : "No codes match these filters.";
 
       listRoot.innerHTML = `<div class="no-codes">${emptyMessage}</div>`;

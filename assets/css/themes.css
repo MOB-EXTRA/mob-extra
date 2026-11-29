@@ -191,6 +191,10 @@ html[data-theme="light"] .info-card p {
   color: #52677a;
 }
 
+html[data-theme="light"] .status-line {
+  color: #52677a;
+}
+
 html[data-theme="light"] .portfolio-tile h3 {
   color: var(--ink);
 }
