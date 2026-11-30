@@ -610,7 +610,7 @@ button.round-link {
   min-width: 0;
   align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding: 30px 14px;
   background: var(--bg);
 }
 
