@@ -175,6 +175,12 @@
   border-color: #3bbfe966
 }
 
+html[data-theme="light"] .site-nav .nav-top.is-active {
+  color: var(--lime);
+  background: var(--lime-soft);
+  border-color: var(--lime-border)
+}
+
 .site-nav .nav-cta.is-active {
   background: transparent;
   color: #66d7f4!important;

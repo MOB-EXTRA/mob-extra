@@ -292,7 +292,7 @@ html[data-theme="light"] .no-codes {
 html[data-theme="light"] .meta-pill,
 html[data-theme="light"] .ptb-status,
 html[data-theme="light"] .ptb-banner p,
-html[data-theme="light"] .ptb-verification p,
+html[data-theme="light"] .ptb-verification-dialog p,
 html[data-theme="light"] .ptb-disclaimer,
 html[data-theme="light"] .ptb-feedback,
 html[data-theme="light"] .ptb-download-card .ptb-device-note,
@@ -304,7 +304,7 @@ html[data-theme="light"] .ptb-verification-form .ptb-closed-note {
 
 html[data-theme="light"] .ptb-banner,
 html[data-theme="light"] .ptb-download-card,
-html[data-theme="light"] .ptb-verification,
+html[data-theme="light"] .ptb-verification-dialog,
 html[data-theme="light"] .ptb-verification-form,
 html[data-theme="light"] .ptb-availability,
 html[data-theme="light"] .ptb-closed-note {

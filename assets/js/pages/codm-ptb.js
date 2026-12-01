@@ -69,8 +69,21 @@
     // Treat this as a community acknowledgement gate, not authentication: the
     // shared configuration and comparison code are public to every browser.
     if (data.verification?.code && data.verification?.source) {
-      const verificationBox = element('div', 'ptb-verification');
-      const verificationLayout = element('div', 'ptb-verification-layout');
+      if (!window.MobExtraVerificationGuard || !window.MobExtraVerificationCountdown) {
+        throw new Error('Verification UI helpers failed to load.');
+      }
+
+      window.MobExtraVerificationGuard.setLocked(true);
+      const verificationDialog = document.createElement('dialog');
+      verificationDialog.className = 'verification-dialog ptb-verification-dialog';
+      verificationDialog.setAttribute('aria-labelledby', 'ptb-verification-title');
+      const countdown = window.MobExtraVerificationCountdown.create(
+        downloadGrid,
+        verificationDialog,
+        () => downloadGrid.classList.contains('is-locked'),
+      );
+      root.insertBefore(countdown.element, downloadGrid);
+
       const verificationForm = element('section', 'ptb-verification-form');
       verificationForm.setAttribute('aria-labelledby', 'ptb-verification-title');
       const heading = element('div', 'ptb-verification-heading');
@@ -82,6 +95,12 @@
       titleHeading.id = 'ptb-verification-title';
       title.append(titleHeading, element('p', '', 'Confirm the source code to view community links'));
       heading.append(title);
+      const closeButton = element('button', 'verification-dialog-close');
+      closeButton.type = 'button';
+      closeButton.setAttribute('aria-label', 'Close access verification');
+      closeButton.append(element('i', 'fa-solid fa-xmark'));
+      closeButton.addEventListener('click', () => verificationDialog.close());
+      heading.append(closeButton);
       verificationForm.append(heading);
 
       const steps = element('div', 'ptb-verification-steps');
@@ -113,14 +132,19 @@
       const disclaimer = document.createElement('input');
       disclaimer.type = 'checkbox';
       const disclaimerCopy = element('span', 'ptb-disclaimer-copy');
-      const disclaimerLink = element('a', '', 'link-source disclaimer');
-      disclaimerLink.href = '#ptb-link-disclaimer';
-      disclaimerCopy.append(
-        document.createTextNode('I understand the test-build notes and have read the '),
-        disclaimerLink,
-        document.createTextNode('.')
-      );
+      disclaimerCopy.textContent = 'I have read and understand this notice, and choose whether to proceed.';
       disclaimerLabel.append(disclaimer, disclaimerCopy);
+
+      const legalNotice = element('aside', 'verification-legal-notice');
+      legalNotice.setAttribute('aria-label', 'External link and test build notice');
+      legalNotice.append(
+        element('strong', '', 'EXTERNAL-LINK & TEST-BUILD NOTICE'),
+        element(
+          'p',
+          '',
+          'MOB EXTRA is an independent resource and is not affiliated with or endorsed by Activision or the Call of Duty franchise. Third parties control linked pages, files, and services; MOB EXTRA does not host, modify, audit, or guarantee them. Destinations, availability, safety, compatibility, eligibility, and terms can change. Check the publisher source and local requirements before proceeding. You choose whether to continue. Rights that cannot legally be excluded remain unaffected.'
+        )
+      );
 
       const unlockButton = element('button', 'button button-primary ptb-unlock-button', 'Show test build links');
       unlockButton.type = 'button';
@@ -139,7 +163,9 @@
           ? 'Links unlocked.'
           : 'Verification complete. The test is currently closed; these links may not work until the publisher reopens it.';
         downloadGrid.classList.remove('is-locked');
-        verificationBox.remove();
+        window.MobExtraVerificationGuard.setLocked(false);
+        countdown.destroy();
+        verificationDialog.close();
         requestAnimationFrame(() => {
           downloadGrid.scrollIntoView({ behavior: 'smooth', block: 'center' });
           downloadGrid.classList.add('is-revealed');
@@ -150,10 +176,11 @@
         if (event.key === 'Enter') unlock();
       });
 
-      inputStep.append(codeInput, disclaimerLabel, unlockButton, feedback);
+      inputStep.append(codeInput, legalNotice, disclaimerLabel, unlockButton, feedback);
       stepTwo.append(inputStep);
       steps.append(stepOne, stepTwo);
       verificationForm.append(steps);
+      verificationDialog.append(verificationForm);
 
       const availability = element('aside', `ptb-availability${data.isOpen ? ' is-open' : ' is-closed'}`);
       availability.setAttribute('aria-live', 'polite');
@@ -222,9 +249,12 @@
       sourceLink.rel = 'noopener noreferrer';
       availability.append(sourceLink);
 
-      verificationLayout.append(verificationForm, availability);
-      verificationBox.append(verificationLayout, sourceDisclaimer);
-      root.append(verificationBox);
+      verificationDialog.addEventListener('click', event => {
+        if (event.target === verificationDialog) verificationDialog.close();
+      });
+
+      document.body.append(verificationDialog);
+      root.append(availability, sourceDisclaimer);
     } else if (data.links.length) {
       root.append(
         element('p', 'ptb-closed-note', 'Links are being held until the source publishes its verification code and source video. Check back when those details are available.')
@@ -279,7 +309,8 @@
 
   loadConfig()
     .then(({ data, repository }) => render(data, repository))
-    .catch(() => {
+    .catch(error => {
+      console.error('Unable to render the test build hub:', error);
       root.replaceChildren(
         element('span', 'small-label', 'LIVE TEST BUILD STATUS'),
         element('h2', '', 'Status unavailable'),

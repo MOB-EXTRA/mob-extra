@@ -1,0 +1,209 @@
+html.verification-locked body,
+html.verification-locked body * {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+html.verification-locked input,
+html.verification-locked textarea,
+html.verification-locked select,
+html.verification-locked [contenteditable=""],
+html.verification-locked [contenteditable="true"] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+
+.verification-countdown {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0 0;
+  padding: 15px 17px;
+  border: 1px solid var(--lime-border);
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--panel), var(--panel2));
+  box-shadow: var(--shadow-sm);
+}
+
+.verification-countdown-number {
+  display: grid;
+  flex: 0 0 48px;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--lime-border);
+  border-radius: 50%;
+  background: var(--lime-soft);
+  color: var(--lime);
+  font: 700 17px var(--mono);
+}
+
+.verification-countdown-copy {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
+}
+
+.verification-countdown-label {
+  color: var(--lime);
+  font: 700 10px var(--mono);
+  letter-spacing: .12em;
+}
+
+.verification-countdown-message {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.verification-countdown-detail {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.verification-countdown-track {
+  display: block;
+  flex: 0 0 112px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.verification-countdown-progress {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--lime);
+  transition: transform 1s linear;
+}
+
+.verification-countdown-open {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.verification-countdown-open[hidden] {
+  display: none;
+}
+
+.verification-dialog {
+  box-sizing: border-box;
+  width: min(660px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(94vh, 820px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--lime-border);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+
+.verification-dialog::backdrop {
+  background: rgba(3, 10, 18, .72);
+  backdrop-filter: blur(7px);
+}
+
+.verification-dialog[open] {
+  animation: verification-dialog-enter 180ms ease-out;
+}
+
+.verification-dialog-close {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel2);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.verification-dialog-close:hover {
+  border-color: var(--lime-border);
+  color: var(--lime);
+}
+
+.verification-legal-notice {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--orange);
+  border-radius: 9px;
+  background: var(--panel2);
+}
+
+.verification-legal-notice strong {
+  color: var(--orange);
+  font: 700 10px var(--mono);
+  letter-spacing: .1em;
+}
+
+.verification-legal-notice p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.verification-legal-notice a {
+  color: var(--lime);
+  text-underline-offset: 2px;
+}
+
+@keyframes verification-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 700px) {
+  .verification-countdown {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .verification-countdown-copy {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .verification-countdown-track {
+    flex: 1 1 100%;
+    margin-left: 58px;
+  }
+
+  .verification-dialog {
+    width: calc(100vw - 20px);
+    max-height: 94vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verification-dialog[open] {
+    animation: none;
+  }
+
+  .verification-countdown-progress {
+    transition: none;
+  }
+}

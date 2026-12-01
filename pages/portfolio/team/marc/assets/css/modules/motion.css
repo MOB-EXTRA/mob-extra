@@ -331,8 +331,8 @@
 
 @media(max-width:640px) {
   .site-nav {
-    background: #0a111c;
-    border-color: #ffffff20
+    background: var(--bg);
+    border-color: var(--line)
   }
 
   .hero-art {

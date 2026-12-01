@@ -4,51 +4,15 @@ document.addEventListener("DOMContentLoaded", () => {
   let isUnlocked = false;
   let verifyData = null;
   let loadedServerData = null; // Holds info for sharing
+  let verificationCountdown = null;
+  let verificationDialog = null;
 
   // DOM Elements
-  const bodyEl = document.getElementById("pageBody");
   const serverInfoContainer = document.getElementById("serverInfoContainer");
   const linksGridContainer = document.getElementById("linksGridContainer");
   const verificationGatewayContainer = document.getElementById(
     "verificationGatewayContainer",
   );
-
-  // Prevent Context Menu & Keyboard Copy Shortcuts before verification
-  document.addEventListener("contextmenu", (e) => {
-    if (!isUnlocked) {
-      e.preventDefault();
-      showToast("Access verification required.", true);
-    }
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (!isUnlocked) {
-      if (
-        e.ctrlKey &&
-        (e.key === "a" || e.key === "c" || e.key === "u" || e.key === "s")
-      ) {
-        e.preventDefault();
-      }
-      if (e.key === "F12") e.preventDefault();
-    }
-  });
-
-  document.addEventListener("copy", (e) => {
-    if (!isUnlocked) e.preventDefault();
-  });
-
-  document.addEventListener("selectstart", (e) => {
-    if (!isUnlocked) {
-      if (
-        e.target instanceof Element &&
-        (e.target.tagName === "INPUT" ||
-          e.target.closest("#verificationGateway"))
-      ) {
-        return;
-      }
-      e.preventDefault();
-    }
-  });
 
   function loadSharedConfigWithFallback() {
     if (!window.MobExtraDataClient) {
@@ -66,9 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ) {
           loadedServerData = data.testServerData;
           renderServerData(data.testServerData);
-          setTimeout(() => {
-            renderVerificationGateway();
-          }, 3000);
+          renderVerificationGateway();
         } else {
           console.warn(
             "Download links are missing or failed to load. Verification gateway will remain hidden.",
@@ -109,22 +71,36 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Dynamic Injection of Verification Gateway keeping original wording/layout + disclaimer checkbox
+  // Build the access dialog from the shared verification data.
   function renderVerificationGateway() {
-    if (!verificationGatewayContainer) return;
+    if (!verificationGatewayContainer || !linksGridContainer) return;
+    if (!verifyData?.code || !verifyData?.codeSource) {
+      verificationGatewayContainer.textContent =
+        "Verification is unavailable because the source has not provided the required access details.";
+      console.error("Verification is unavailable: access code or source video is missing.");
+      return;
+    }
+    if (!window.MobExtraVerificationGuard || !window.MobExtraVerificationCountdown) {
+      throw new Error("Verification UI helpers failed to load.");
+    }
 
-    const ytUrl = verifyData ? verifyData.codeSource : "#";
+    window.MobExtraVerificationGuard.setLocked(true);
+    const ytUrl = verifyData.codeSource;
 
     verificationGatewayContainer.innerHTML = `
-      <section id="verificationGateway" class="glass-card">
+      <dialog id="verificationGateway" class="verification-dialog vile-verification-dialog" aria-labelledby="verification-title">
+      <section class="glass-card">
         <div class="card-badge-header">
           <div class="icon-box">
             <i class="fa-solid fa-shield-halved"></i>
           </div>
           <div>
-            <h2>Access Verification</h2>
+            <h2 id="verification-title">Access Verification</h2>
             <p class="sub-text">Confirm community access code to view links</p>
           </div>
+          <button type="button" class="verification-dialog-close" aria-label="Close access verification">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
 
         <div class="verify-steps">
@@ -153,12 +129,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
               <p id="verifyErrorMsg" class="error-feedback"></p>
     
-              <!-- Disclaimer Checkbox -->
+              <aside class="verification-legal-notice" aria-label="External link and test build notice">
+                <strong>EXTERNAL-LINK &amp; TEST-BUILD NOTICE</strong>
+                <p>
+                  MOB EXTRA and Vile Tempest Official are independent community resources, not affiliated with or endorsed by Activision or the Call of Duty franchise. Third parties control these links, files, and services; we do not host, modify, audit, or guarantee them. Destinations, availability, safety, compatibility, eligibility, and terms may change. Check publisher sources and local requirements before proceeding. You choose whether to follow a link or install anything; rights that cannot legally be excluded remain unaffected.
+                  <a href="legal.html" target="_blank" rel="noopener noreferrer">Read the full Terms &amp; Legal Disclaimer.</a>
+                </p>
+              </aside>
+
               <div class="disclaimer-checkbox-wrapper">
                 <label class="checkbox-container">
                   <input type="checkbox" id="disclaimerCheckbox" />
                   <span class="checkbox-label-text">
-                    <strong>Disclaimer:</strong> <br>I acknowledge that <strong>MOB EXTRA</strong> is an independent community resource linking to official developer portals. MOB EXTRA does not host these packages and is not responsible for their content. I proceed at my own risk and discretion.
+                    I have read and understand this notice and the linked terms, and choose whether to proceed.
                   </span>
                 </label>
               </div>
@@ -167,11 +150,28 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
         </div>
       </section>
+      </dialog>
     `;
 
     // Bind event listeners for newly injected elements
     const verifyBtn = document.getElementById("verifyBtn");
     const verifyInput = document.getElementById("verificationInput");
+    verificationDialog = document.getElementById("verificationGateway");
+    verificationCountdown = window.MobExtraVerificationCountdown.create(
+      linksGridContainer,
+      verificationDialog,
+      () => !isUnlocked,
+    );
+    linksGridContainer.parentNode.insertBefore(
+      verificationCountdown.element,
+      linksGridContainer,
+    );
+    verificationDialog
+      .querySelector(".verification-dialog-close")
+      .addEventListener("click", () => verificationDialog.close());
+    verificationDialog.addEventListener("click", (event) => {
+      if (event.target === verificationDialog) verificationDialog.close();
+    });
 
     if (verifyBtn) verifyBtn.addEventListener("click", handleVerification);
     if (verifyInput) {
@@ -215,15 +215,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function unlockHub() {
     isUnlocked = true;
-    if (bodyEl) {
-      bodyEl.classList.remove("anti-select-body");
-      bodyEl.removeAttribute("unselectable");
-      bodyEl.removeAttribute("onselectstart");
-    }
+    window.MobExtraVerificationGuard.setLocked(false);
     if (linksGridContainer) linksGridContainer.classList.remove("locked");
 
-    const gatewayBox = document.getElementById("verificationGateway");
-    if (gatewayBox) gatewayBox.style.display = "none";
+    verificationCountdown?.destroy();
+    verificationCountdown = null;
+    if (verificationDialog?.open) verificationDialog.close();
+    verificationDialog?.remove();
+    verificationDialog = null;
 
     // Smoothly scroll down to the Season info container
     if (serverInfoContainer) {
@@ -284,28 +283,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (data.links && data.links.length > 0) {
         linksGridContainer.innerHTML = data.links
           .map((item) => {
-            let imgFile = "codm-ts-logo-A.png";
-            let faIconClass = "fa-brands fa-android";
-
             const deviceLower = item.device.toLowerCase();
-            if (deviceLower.includes("ios")) {
-              faIconClass = "fa-brands fa-apple";
-              imgFile = "codm-ts-logo-ios.png";
-            } else if (item.device.includes("32-bit")) {
-              imgFile = "codm-ts-logo-A.png";
-            } else if (item.device.includes("64-bit")) {
-              imgFile = "codm-ts-logo-A.png";
-            }
-
-            let iconUrl = `assets/img/${imgFile}`;
-            let bgUrl = iconUrl;
-
-            const deviceHasIcon = /<i\b[^>]*>/i.test(item.device);
-            let deviceTitleHTML = item.device;
-
-            if (!deviceHasIcon) {
-              deviceTitleHTML = `<i class="${faIconClass}"></i> ${item.device}`;
-            }
+            const faIconClass = deviceLower.includes("ios")
+              ? "fa-brands fa-apple"
+              : "fa-brands fa-android";
+            const deviceTitleHTML = item.device
+              .replace(/<i\b[^>]*><\/i>\s*/gi, "")
+              .trim();
 
             const linkOnline =
               item.status !== undefined ? item.status === 1 : isOnline;
@@ -314,13 +298,13 @@ document.addEventListener("DOMContentLoaded", () => {
               : `<span class="status-badge closed card-status-badge"><i class="fa-solid fa-triangle-exclamation fa-beat-fade"></i> TEST SERVER CLOSED</span>`;
 
             return `
-            <div class="link-card" style="background-image: linear-gradient(180deg, rgba(11,13,15,0.72) 0%, rgba(11,13,15,0.95) 100%), url('${bgUrl}'); background-size: cover; background-position: center;">
+            <div class="link-card">
               
               ${cardBadge}
 
               <div class="card-header-row">
-                <div class="app-icon-wrapper">
-                  <img src="${iconUrl}" alt="App Icon" class="card-app-icon-img" onerror="this.src='assets/img/favicon.png';" />
+                <div class="app-icon-wrapper" aria-hidden="true">
+                  <i class="${faIconClass}"></i>
                 </div>
                 <div class="device-title">
                   ${deviceTitleHTML}
@@ -339,7 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </a>
                 <button type="button" class="btn-tactical btn-copy" onclick="copyPTBLink('${item.url}')">
                   <i class="fa-regular fa-copy"></i>
-                  <span>Copy</span>
+                  <span>Copy link</span>
                 </button>
               </div>
 

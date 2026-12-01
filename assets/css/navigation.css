@@ -9,7 +9,16 @@
 
 @media (max-width: 640px) {
   html[data-live-site-preview="true"] .site-header {
-    position: static;
+    position: relative;
+    z-index: 20;
+  }
+}
+
+@media (max-width: 700px) {
+  html[data-live-site-preview="true"] .main-nav {
+    z-index: 1;
+    background: var(--panel);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
   }
 }
 
