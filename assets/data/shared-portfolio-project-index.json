@@ -2,15 +2,43 @@
   "version": 1,
   "owners": {
     "team-user-1": {
-      "folders": ["excel -boq-template", "vile-tempest-official-site"],
+      "folders": [
+        "excel -boq-template",
+        "vile-tempest-official-site"
+      ],
       "imageFilesByFolder": {
-        "excel -boq-template": ["2.png", "3.png", "4.png", "5.png", "6.png"],
-        "vile-tempest-official-site": ["1.png", "2.png", "3.png", "4.png"]
+        "excel -boq-template": [
+          "1.png",
+          "2.png",
+          "3.png",
+          "4.png",
+          "5.png",
+          "6.png"
+        ],
+        "vile-tempest-official-site": [
+          "1.png",
+          "2.png",
+          "3.png",
+          "4.png"
+        ]
       },
       "repositoryNumber": 1
     },
     "team-user-3": {
-      "folders": ["galas-bungalow"],
+      "folders": [
+        "galas-bungalow"
+      ],
+      "imageFilesByFolder": {
+        "galas-bungalow": [
+          "20260905_173016.jpg",
+          "20260905_173211.jpg",
+          "20260907_172310.jpg",
+          "20260911_180417.jpg",
+          "20260915_165449.jpg",
+          "20261008_120832.jpg",
+          "20261008_121057.jpg"
+        ]
+      },
       "repositoryNumber": 1
     }
   }
