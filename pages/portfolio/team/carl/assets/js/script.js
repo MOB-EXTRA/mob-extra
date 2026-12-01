@@ -47,7 +47,24 @@ if (menuButton && navRight) {
     );
   });
 
-  document.querySelectorAll(".main-nav a").forEach((link) => {
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && navRight.classList.contains("is-open")) {
+      navRight.classList.remove("is-open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open navigation");
+      menuButton.focus();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!navRight.contains(event.target) && !menuButton.contains(event.target)) {
+      navRight.classList.remove("is-open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open navigation");
+    }
+  });
+
+  navRight.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => {
       navRight.classList.remove("is-open");
 

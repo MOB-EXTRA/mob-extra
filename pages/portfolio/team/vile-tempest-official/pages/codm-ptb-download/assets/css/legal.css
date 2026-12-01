@@ -47,7 +47,7 @@ body.legal-page {
 .effective-date {
   font-family: var(--display);
   font-size: 0.75rem;
-  color: var(--dim);
+  color: var(--muted);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -57,19 +57,19 @@ body.legal-page {
   font-family: var(--display);
   font-size: 1.05rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--ink);
   margin-bottom: 0.35rem;
   text-transform: uppercase;
 }
 
 .legal-block p {
   font-size: 0.9rem;
-  color: var(--dim);
+  color: var(--muted);
   line-height: 1.6;
 }
 
 .legal-block strong {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .legal-divider {

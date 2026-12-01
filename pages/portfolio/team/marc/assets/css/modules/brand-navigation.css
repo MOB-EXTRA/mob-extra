@@ -217,6 +217,20 @@ html[data-theme="light"] .site-nav .nav-top.is-active {
   color: #42c9ed;
 }
 
+html[data-theme="light"] .footer-links a,
+html[data-theme="light"] .legal-links a {
+  color: var(--dim);
+}
+
+html[data-theme="light"] .footer-links a:hover,
+html[data-theme="light"] .legal-links a:hover {
+  color: var(--lime);
+}
+
+html[data-theme="light"] .wordmark-group {
+  color: var(--lime);
+}
+
 @media (max-width: 800px) {
   .legal-links {
     width: 100%;

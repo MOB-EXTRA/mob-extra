@@ -234,6 +234,7 @@
 .ptb-verification-step:first-child .ptb-source-button { flex: 0 0 auto; }
 .ptb-source-button { justify-self: start; background: var(--lime); border-color: var(--lime); color: #04111b; }
 .ptb-source-button:hover { background: var(--mint); border-color: var(--mint); }
+html[data-theme="light"] .ptb-source-button { color: #fff; }
 .ptb-verification-dialog p,
 .ptb-disclaimer,
 .ptb-feedback {

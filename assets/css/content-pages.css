@@ -28,7 +28,7 @@
 }
 .breadcrumbs {
   font: 10px var(--mono);
-  color: #8492a0;
+  color: var(--muted);
   display: flex;
   gap: 10px;
   margin-bottom: 32px;
@@ -37,7 +37,7 @@
   color: var(--lime);
 }
 .breadcrumbs span {
-  color: #566575;
+  color: var(--muted);
 }
 .page-kicker {
   color: var(--lime);

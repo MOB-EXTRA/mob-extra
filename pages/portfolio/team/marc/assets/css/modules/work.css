@@ -503,7 +503,7 @@ button.round-link {
 .work-disclaimer {
   margin: 29px 0 0;
   text-align: center;
-  color: #979c93;
+  color: var(--muted);
   font-size: 10px
 }
 

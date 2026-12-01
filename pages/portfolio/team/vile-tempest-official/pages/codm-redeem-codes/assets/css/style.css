@@ -262,6 +262,33 @@ body {
   outline: none;
 }
 
+html[data-theme="light"] .filter-group select,
+html[data-theme="light"] .limit-group select,
+html[data-theme="light"] .search-group input {
+  color: var(--ink);
+}
+
+@media (max-width: 480px) {
+  .filter-controls-row {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .filter-group,
+  .limit-group {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    white-space: normal;
+  }
+
+  .filter-group select,
+  .limit-group select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+  }
+}
+
 .table-container {
   width: 100%;
   overflow-x: hidden;
@@ -359,7 +386,7 @@ body {
 }
 
 .yt-unlock-btn {
-  background: #ff0000;
+  background: #c00000;
   color: #ffffff;
   border: none;
   padding: 5px 8px;
@@ -419,6 +446,19 @@ body {
   );
   color: #fef08a;
   border: 1px solid rgba(250, 204, 21, 0.3);
+}
+
+html[data-theme="light"] .v-badge.unknown {
+  color: var(--dim);
+}
+
+html[data-theme="light"] .v-badge.global,
+html[data-theme="light"] .v-badge.both {
+  color: var(--warning);
+}
+
+html[data-theme="light"] .v-badge.garena {
+  color: var(--danger);
 }
 
 .date-cell {
@@ -495,6 +535,17 @@ body {
   cursor: not-allowed;
 }
 
+html[data-theme="light"] .page-btn {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .page-btn:disabled {
+  border-color: var(--line);
+  background: var(--panel2);
+  color: var(--dim);
+  opacity: 1;
+}
+
 .important-note-box {
   background: rgba(56, 189, 248, 0.05);
   border: 1px dashed var(--lime);
@@ -542,6 +593,10 @@ body {
   font-weight: 700;
   margin-bottom: 12px;
   color: #fff;
+}
+
+html[data-theme="light"] .video-card-header {
+  color: var(--ink);
 }
 
 .video-thumbnail-link {
@@ -608,7 +663,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #ff0000;
+  background: #c00000;
   color: #ffffff;
   text-decoration: none;
   font-weight: 700;
@@ -620,7 +675,7 @@ body {
 }
 
 .yt-watch-btn:hover {
-  background: #cc0000;
+  background: #a00000;
 }
 
 .promo-card {
@@ -684,6 +739,10 @@ body {
   font-size: 0.78rem;
   transition: transform 0.3s ease;
   z-index: 100;
+}
+
+html[data-theme="light"] .toast {
+  color: #fff;
 }
 
 .toast.show {

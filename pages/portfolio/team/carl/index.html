@@ -118,14 +118,15 @@
           class="menu-toggle"
           type="button"
           aria-label="Open navigation"
+          aria-controls="site-navigation"
           aria-expanded="false"
         >
           <span></span>
           <span></span>
         </button>
 
-        <div class="nav-right">
-          <nav class="main-nav">
+        <div class="nav-right" id="site-navigation">
+          <nav class="main-nav" aria-label="Main navigation">
             <a class="active" href="#hero">Home</a>
             <a href="#about">About</a>
             <a href="#projects">Experience</a>
@@ -934,6 +935,8 @@
         </div>
 
         <p>© 2026 Engr. Carl Vincent. All Rights Reserved.</p>
+
+        <a class="footer-legal-link" href="legal.html">Privacy &amp; usage</a>
 
         <a href="#hero" class="back-top">
           Back to top <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>

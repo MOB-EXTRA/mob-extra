@@ -10,6 +10,23 @@ function initializeNavigation() {
     toggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
   });
 
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && nav.classList.contains("open")) {
+      nav.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Open navigation");
+      toggle.focus();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!nav.contains(event.target) && !toggle.contains(event.target)) {
+      nav.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Open navigation");
+    }
+  });
+
   const setActiveLink = (activeLink) => {
     nav.querySelectorAll('a[href^="#"]').forEach((link) => {
       const isActive = link === activeLink;

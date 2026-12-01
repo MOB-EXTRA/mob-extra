@@ -16,7 +16,7 @@
   --navy-hover: #1e293b;
   --plum: #6d2842;
   --plum-soft: rgba(109, 40, 66, 0.08);
-  --amber: #9a6b26;
+  --amber: #865b20;
   --amber-light: #b37e30;
   --amber-soft: rgba(154, 107, 38, 0.1);
   --steel: #1d4ed8;
@@ -66,7 +66,7 @@ html {
 }
 
 body {
-  min-width: 320px;
+  min-width: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
@@ -1325,6 +1325,21 @@ a {
   font-family: var(--font-display);
   font-weight: 700;
   text-decoration: none;
+}
+
+.footer-legal-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--plum);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.footer-container a:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 3px;
 }
 
 /* ==========================================

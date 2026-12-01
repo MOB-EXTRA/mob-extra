@@ -348,8 +348,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function showToast(message, isError = false) {
     if (!toastEl) return;
     toastEl.textContent = message;
-    toastEl.style.backgroundColor = isError ? '#e74c3c' : 'var(--accent-cyan)';
-    toastEl.style.color = isError ? '#ffffff' : '#070c18';
+    const isLightTheme = document.documentElement.dataset.theme === 'light';
+    toastEl.style.backgroundColor = isError ? '#b42318' : 'var(--lime)';
+    toastEl.style.color = isError || isLightTheme ? '#ffffff' : '#070c18';
     toastEl.classList.add('show');
     setTimeout(() => toastEl.classList.remove('show'), 2200);
   }

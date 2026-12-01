@@ -22,7 +22,7 @@
 }
 
 .review-widget-section .service-reviews-heading .kicker {
-  color: #a9bacb;
+  color: var(--lime);
   font: 600 11px/1.3 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -825,7 +825,7 @@
 
 .compact-review-heading .kicker {
   margin: 0 0 6px;
-  color: #20c7e9;
+  color: var(--lime);
   font: 600 10px/1.3 "DM Mono", ui-monospace, monospace;
   letter-spacing: 0.11em;
 }
@@ -869,7 +869,7 @@
 
 .compact-review-recent-heading .kicker {
   margin: 0 0 4px;
-  color: #20c7e9;
+  color: var(--lime);
   font: 600 9px/1.3 "DM Mono", ui-monospace, monospace;
   letter-spacing: 0.1em;
 }
@@ -1444,7 +1444,7 @@ html[data-theme="light"] .review-type-name {
 }
 
 html[data-theme="light"] .review-type-meta {
-  color: #64788a;
+  color: var(--dim);
 }
 
 html[data-theme="light"] .review-type-bar {
@@ -1473,7 +1473,7 @@ html[data-theme="light"] .review-recent-meta span,
 html[data-theme="light"] .review-trend-column,
 html[data-theme="light"] .review-customer-heading > div p,
 html[data-theme="light"] .service-review-live {
-  color: #64788a;
+  color: var(--dim);
 }
 
 html[data-theme="light"] .review-stat-card {
@@ -1492,7 +1492,7 @@ html[data-theme="light"] .review-recent-meta strong {
 }
 
 html[data-theme="light"] .review-stat-card > small {
-  color: #718395;
+  color: var(--dim);
 }
 
 html[data-theme="light"] .review-rating-track {
@@ -1537,7 +1537,7 @@ html[data-theme="light"] .service-review-filter.is-active {
 }
 
 html[data-theme="light"] .service-review-filter::after {
-  color: #718395;
+  color: var(--dim);
 }
 
 html[data-theme="light"] .service-review-list {
@@ -1556,7 +1556,7 @@ html[data-theme="light"] .service-review-list::-webkit-scrollbar-thumb {
 html[data-theme="light"] .service-review-avatar {
   border-color: rgba(8, 124, 155, 0.25);
   background: linear-gradient(145deg, #e3f3f7, #edf0fa);
-  color: #087c9b;
+  color: var(--lime);
 }
 
 html[data-theme="light"] .service-review-bubble {
@@ -1602,7 +1602,7 @@ html[data-theme="light"] .service-review-state {
 }
 
 html[data-theme="light"] .review-submit-heading .kicker {
-  color: #087c9b;
+  color: var(--lime);
 }
 
 html[data-theme="light"] .review-submit-heading > p:last-child,
@@ -1674,11 +1674,11 @@ html[data-theme="light"] .compact-review-form textarea {
 html[data-theme="light"] .compact-review-consent,
 html[data-theme="light"] .compact-review-rating-description,
 html[data-theme="light"] .compact-review-status {
-  color: #64788a;
+  color: var(--dim);
 }
 
 html[data-theme="light"] .compact-review-consent a {
-  color: #087c9b;
+  color: var(--lime);
 }
 
 html[data-theme="light"] .review-submit-fields input,
@@ -1692,6 +1692,7 @@ html[data-theme="light"] .review-submit-fields textarea {
 html[data-theme="light"] .review-submit-actions button,
 html[data-theme="light"] .compact-review-actions button {
   border-color: var(--lime);
+  background: var(--lime);
   color: #ffffff;
 }
 
@@ -1704,11 +1705,11 @@ html[data-theme="light"] .compact-review-actions button:hover:not(:disabled) {
 html[data-theme="light"] .review-submit-fields input::placeholder,
 html[data-theme="light"] .review-submit-fields textarea::placeholder,
 html[data-theme="light"] .review-submit-fields label > span {
-  color: #718395;
+  color: var(--dim);
 }
 
 html[data-theme="light"] .review-submit-consent a {
-  color: #087c9b;
+  color: var(--lime);
 }
 
 html[data-theme="light"] .review-target-notice {

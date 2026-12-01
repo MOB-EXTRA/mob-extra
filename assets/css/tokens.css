@@ -7,7 +7,7 @@
   --panel2: #102237;
   --ink: #eef3f7;
   --muted: #9ba8b6;
-  --dim: #687789;
+  --dim: #9ba8b6;
   --line: rgba(225,239,250,.11);
   --line-strong: rgba(225,239,250,.2);
   --lime: #20c7e9;
@@ -46,16 +46,16 @@ html[data-theme="light"] {
   --panel2: #eaf1f6;
   --ink: #172a3a;
   --muted: #5a6c7d;
-  --dim: #758596;
+  --dim: #526373;
   --line: rgba(25,50,72,.14);
   --line-strong: rgba(25,50,72,.24);
-  --lime: #087c9b;
+  --lime: #076f8b;
   --mint: #1598ad;
   --blue: #477fa6;
   --orange: #a96512;
   --violet: #6b5fa6;
   --success: #21865a;
-  --warning: #9c6900;
+  --warning: #885d00;
   --danger: #b8414d;
   --info: #286ca3;
   --lime-soft: rgba(8,124,155,.1);

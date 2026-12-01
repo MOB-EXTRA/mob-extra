@@ -16,6 +16,23 @@
       );
     });
 
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && nav.classList.contains("open")) {
+        nav.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Open navigation");
+        menuButton.focus();
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!nav.contains(event.target) && !menuButton.contains(event.target)) {
+        nav.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Open navigation");
+      }
+    });
+
     // Delegate so sitemap-discovered links added later work too.
     nav.addEventListener("click", (e) => {
       const link = e.target.closest("a");

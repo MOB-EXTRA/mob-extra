@@ -25,9 +25,14 @@
 /* Workspace Layout */
 .tool-workspace {
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 28px;
   align-items: start;
+}
+
+.tool-primary,
+.tool-sidebar {
+  min-width: 0;
 }
 
 .tool-primary {
@@ -590,7 +595,7 @@
 
 @media (max-width: 900px) {
   .tool-workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .tool-sidebar {
     position: static;

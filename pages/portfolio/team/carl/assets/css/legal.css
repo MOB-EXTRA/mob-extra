@@ -1,0 +1,86 @@
+.legal-page.content-column {
+  width: min(100% - 32px, 920px);
+  max-width: 920px;
+  margin: clamp(2rem, 5vw, 4.5rem) auto;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.legal-page > .eyebrow {
+  display: inline-flex;
+  margin-bottom: 1.25rem;
+}
+
+.legal-page .engineer-name {
+  margin-bottom: 1rem;
+  color: var(--ink);
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+
+.legal-page .hero-description {
+  max-width: 68ch;
+  margin-bottom: 2rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.legal-page section {
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.legal-page h2 {
+  margin-bottom: 0.6rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+  line-height: 1.3;
+}
+
+.legal-page section p {
+  max-width: 76ch;
+  color: var(--ink-soft);
+  line-height: 1.75;
+}
+
+.legal-page section a {
+  color: var(--plum);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.legal-page > p:last-child {
+  margin-top: 1.5rem;
+}
+
+.legal-page .button-text {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--plum);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.legal-page a:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .legal-page.content-column {
+    width: calc(100% - 24px);
+    padding: 1.25rem;
+    border-radius: 14px;
+  }
+}

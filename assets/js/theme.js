@@ -110,6 +110,7 @@
     if (document.querySelector("[data-portfolio-theme-control]")) return;
 
     const hostSelectors = [
+      ".site-header .nav-container",
       ".site-header .nav-right",
       ".site-header .header-actions",
       ".hub-header .header-actions",
@@ -164,7 +165,45 @@
     function setThemeMenuOpen(open) {
       toggle.setAttribute("aria-expanded", String(open));
       menu.hidden = !open;
+      if (open) {
+        positionThemeMenu();
+      } else {
+        menu.classList.remove("is-viewport-positioned");
+        menu.style.removeProperty("left");
+        menu.style.removeProperty("top");
+      }
       updateToggleIcon();
+    }
+
+    function positionThemeMenu() {
+      if (!window.matchMedia("(max-width: 600px)").matches) {
+        menu.classList.remove("is-viewport-positioned");
+        menu.style.removeProperty("left");
+        menu.style.removeProperty("top");
+        return;
+      }
+
+      menu.classList.add("is-viewport-positioned");
+      menu.style.left = "12px";
+      menu.style.top = "12px";
+
+      const toggleRect = toggle.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const left = Math.max(
+        12,
+        Math.min(
+          toggleRect.right - menuRect.width,
+          window.innerWidth - menuRect.width - 12,
+        ),
+      );
+      const belowTop = toggleRect.bottom + 9;
+      const top =
+        belowTop + menuRect.height <= window.innerHeight - 12
+          ? belowTop
+          : Math.max(12, toggleRect.top - menuRect.height - 9);
+
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
     }
 
     function updateControls() {
@@ -201,6 +240,10 @@
         setThemeMenuOpen(false);
         toggle.focus();
       }
+    });
+
+    window.addEventListener("resize", () => {
+      if (!menu.hidden) positionThemeMenu();
     });
 
     window.addEventListener("mobextrathemechange", updateControls);

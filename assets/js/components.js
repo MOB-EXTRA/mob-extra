@@ -18,8 +18,8 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header"><div class="container nav-wrap">
       <a class="brand" href="${path("index.html")}"><img src="${path("assets/img/mob-extra.png")}" alt="" width="38" height="38"><span>MOB<span class="brand-accent">EXTRA</span><small>USEFUL EXTRAS</small></span></a>
-      <button class="menu-toggle" aria-expanded="false" aria-label="Open navigation"><span></span><span></span></button>
-      <nav class="main-nav" aria-label="Main navigation">
+      <button class="menu-toggle" id="site-nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation"><span></span><span></span></button>
+      <nav class="main-nav" id="site-nav" aria-label="Main navigation">
         <a class="${currentPath === `${sitePrefix}/index.html` || currentPath === `${sitePrefix}/` ? "active" : ""}" href="${path("index.html")}">Home</a>
         <div class="nav-group" data-nav-group="hubs"><a class="${currentPath.includes("/pages/hubs/") ? "active" : ""}" href="${path("pages/hubs/index.html")}">Hubs <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/hubs/index.html")}">All game hubs</a></div></div>
         <div class="nav-group" data-nav-group="tools"><a class="${currentPath.includes("/pages/tools/") ? "active" : ""}" href="${path("pages/tools/index.html")}">Tools <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/tools/index.html")}">All tools</a></div></div>

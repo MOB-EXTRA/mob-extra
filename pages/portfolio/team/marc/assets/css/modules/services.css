@@ -126,6 +126,19 @@
 
 .service-directory {
   background: linear-gradient(145deg, #142936, #162537);
+  color: #eaf2fc;
+}
+
+.service-directory h3 {
+  color: #eaf2fc;
+}
+
+.service-directory > p {
+  color: #b7c5d3;
+}
+
+.service-directory > a {
+  color: #63d7eb;
 }
 
 .services-section .service-directory:hover {

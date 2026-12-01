@@ -1090,7 +1090,7 @@
 
 .intel-platform {
   font-size: 0.68rem;
-  color: #64748b;
+  color: var(--muted);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -1193,4 +1193,60 @@
   .hero-title {
     font-size: 42px;
   }
+}
+
+html[data-theme="light"] .community-intel-card-container {
+  border-color: var(--line);
+  background: var(--panel);
+}
+
+html[data-theme="light"] .community-intel-title,
+html[data-theme="light"] .intel-handle,
+html[data-theme="light"] .intel-item-title {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .community-intel-subtitle,
+html[data-theme="light"] .intel-platform,
+html[data-theme="light"] .intel-item-desc {
+  color: var(--dim);
+}
+
+html[data-theme="light"] .intel-item-card {
+  border-color: var(--line);
+  background: var(--panel2);
+}
+
+html[data-theme="light"] .tag-official {
+  border-color: rgba(185, 56, 22, 0.25);
+  background: rgba(185, 56, 22, 0.08);
+  color: #a63214;
+}
+
+html[data-theme="light"] .tag-leaks {
+  border-color: var(--lime-border);
+  background: var(--lime-soft);
+  color: var(--lime);
+}
+
+html[data-theme="light"] .reddit-btn {
+  background: linear-gradient(135deg, #c2380a, #9e2f0b);
+}
+
+html[data-theme="light"] .twitter-btn {
+  border-color: var(--line-strong);
+  background: var(--panel2);
+  color: var(--lime) !important;
+}
+
+html[data-theme="light"] .btn-view-services-reviews {
+  border-color: var(--line-strong);
+  background: var(--panel2);
+  color: var(--ink);
+}
+
+html[data-theme="light"] .btn-view-services-reviews:hover {
+  border-color: var(--lime);
+  background: var(--lime-soft);
+  color: var(--lime);
 }

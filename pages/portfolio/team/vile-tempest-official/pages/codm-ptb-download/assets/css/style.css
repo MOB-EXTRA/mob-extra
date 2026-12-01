@@ -530,6 +530,11 @@ body {
 }
 .btn-primary:hover { background: var(--mint); }
 
+html[data-theme="light"] .btn-primary,
+html[data-theme="light"] .main-site-btn {
+  color: #fff;
+}
+
 .input-action-group {
   display: flex;
   gap: 10px;
@@ -1016,6 +1021,10 @@ html[data-theme="light"][data-portfolio-theme="vile"] .url-preview-box .url-text
   font-size: 0.85rem;
 }
 
+html[data-theme="light"] .hub-footer a {
+  color: var(--lime);
+}
+
 .legal-link {
   color: var(--lime);
   text-decoration: none;
@@ -1030,6 +1039,12 @@ html[data-theme="light"][data-portfolio-theme="vile"] .url-preview-box .url-text
 
 @media (max-width: 640px) {
   .hero-title { font-size: 2.3rem; }
+  .platform-instructions-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .instruction-column {
+    min-width: 0;
+  }
   .input-action-group { display: flex; flex-direction: column; }
   .input-action-group input { width: 100%; }
   .vile-verification-dialog .step-item:first-child .step-content {
