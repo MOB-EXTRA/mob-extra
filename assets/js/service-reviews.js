@@ -64,50 +64,84 @@ function replayReviewTrend() {
   );
 }
 
-document.addEventListener("site:motion-enter", (event) => {
-  if (event.target.matches?.("[data-review-dashboard]")) {
-    reviewDashboardVisible = true;
-    replayRatingBars();
-    return;
-  }
-  if (event.target.matches?.("[data-review-trend]")) {
-    reviewTrendVisible = true;
-    replayReviewTrend();
-    return;
-  }
-  if (!event.target.matches?.("[data-service-reviews]")) return;
-  reviewSectionVisible = true;
+function setReviewSectionVisible(visible) {
+  if (reviewSectionVisible === visible) return;
+  reviewSectionVisible = visible;
   const count = document.querySelector("[data-service-review-count]");
-  if (count) {
+  if (visible && count) {
     stopReviewCountAnimation(count);
     count.dataset.displayedCount = "0";
     count.textContent = "0 reviews";
     if (currentReviews.length) animateReviewCount(count, currentReviews.length);
-  }
-});
-
-document.addEventListener("site:motion-leave", (event) => {
-  if (event.target.matches?.("[data-review-dashboard]")) {
-    reviewDashboardVisible = false;
-    resetRatingBars();
-    return;
-  }
-  if (event.target.matches?.("[data-review-trend]")) {
-    reviewTrendVisible = false;
-    resetReviewTrend();
-    return;
-  }
-  if (!event.target.matches?.("[data-service-reviews]")) return;
-  reviewSectionVisible = false;
-  const count = document.querySelector("[data-service-review-count]");
-  if (count) {
+  } else if (count) {
     stopReviewCountAnimation(count);
     count.dataset.displayedCount = "0";
     count.textContent = "0 reviews";
   }
-  resetRatingBars();
-  resetReviewTrend();
-});
+}
+
+function setReviewDashboardVisible(visible) {
+  if (reviewDashboardVisible === visible) return;
+  reviewDashboardVisible = visible;
+  if (visible) replayRatingBars();
+  else resetRatingBars();
+}
+
+function setReviewTrendVisible(visible) {
+  if (reviewTrendVisible === visible) return;
+  reviewTrendVisible = visible;
+  if (visible) replayReviewTrend();
+  else resetReviewTrend();
+}
+
+function observeReviewVisibility(section) {
+  const dashboard = section.querySelector("[data-review-dashboard]");
+  const trend = section.querySelector("[data-review-trend]");
+  const targets = [
+    { element: section, update: setReviewSectionVisible },
+    { element: dashboard, update: setReviewDashboardVisible },
+    { element: trend, update: setReviewTrendVisible },
+  ].filter(({ element }) => element);
+
+  const updateVisibility = (target, visible) => {
+    const observedTarget = targets.find(({ element }) => element === target);
+    observedTarget?.update(visible);
+  };
+
+  let observer;
+  const checkVisibility = () => {
+    targets.forEach(({ element }) => {
+      const bounds = element.getBoundingClientRect();
+      updateVisibility(
+        element,
+        bounds.bottom > 0 && bounds.top < window.innerHeight,
+      );
+    });
+  };
+
+  if ("IntersectionObserver" in window) {
+    observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) =>
+        updateVisibility(entry.target, entry.isIntersecting),
+      );
+    });
+    targets.forEach(({ element }) => observer.observe(element));
+  } else {
+    window.addEventListener("scroll", checkVisibility, { passive: true });
+    window.addEventListener("resize", checkVisibility);
+    checkVisibility();
+  }
+
+  window.addEventListener(
+    "pagehide",
+    () => {
+      observer?.disconnect();
+      window.removeEventListener("scroll", checkVisibility);
+      window.removeEventListener("resize", checkVisibility);
+    },
+    { once: true },
+  );
+}
 
 function safeAuthor(value) {
   const author = typeof value === "string" ? value.trim() : "";
@@ -565,20 +599,7 @@ function showReviewLoadError() {
 async function loadReviews() {
   const reviewSection = document.querySelector("[data-service-reviews]");
   if (!reviewSection) return;
-  const bounds = reviewSection.getBoundingClientRect();
-  reviewSectionVisible = bounds.bottom > 0 && bounds.top < window.innerHeight;
-  const dashboard = document
-    .querySelector("[data-review-dashboard]")
-    ?.getBoundingClientRect();
-  reviewDashboardVisible = Boolean(
-    dashboard && dashboard.bottom > 0 && dashboard.top < window.innerHeight,
-  );
-  const trend = document
-    .querySelector("[data-review-trend]")
-    ?.getBoundingClientRect();
-  reviewTrendVisible = Boolean(
-    trend && trend.bottom > 0 && trend.top < window.innerHeight,
-  );
+  observeReviewVisibility(reviewSection);
   bindReviewFilters();
   const initialStatus = document.querySelector("[data-review-live-status]");
   if (initialStatus)

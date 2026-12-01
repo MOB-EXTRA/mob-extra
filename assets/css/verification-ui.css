@@ -138,25 +138,28 @@ html.verification-locked [contenteditable="true"] {
 }
 
 .verification-legal-notice {
-  display: grid;
-  gap: 6px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--orange);
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--panel2);
 }
 
-.verification-legal-notice strong {
+.verification-legal-notice summary {
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.verification-legal-notice summary::marker {
   color: var(--orange);
-  font: 700 10px var(--mono);
-  letter-spacing: .1em;
 }
 
 .verification-legal-notice p {
-  margin: 0;
+  margin: 8px 0 0;
+  padding-left: 2px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.6;
 }
 

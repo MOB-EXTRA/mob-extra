@@ -6,7 +6,7 @@ Official web hub and repository for **Vile Tempest Official** (MOB EXTRA), provi
 
 ## 🚀 Overview & Features
 
-- **CODM Public Test Server Hub:** Quick, centralized access to official Android APK and iOS TestFlight download links as soon as they drop.
+- **CODM Public Test Server Hub:** Quick, centralized access to Android APK and iOS TestFlight references, with a shared release-date status estimate. Builds within seven days are marked estimated live; older releases are marked as possibly closed. The status is not a real-time CODM check.
 - **CODM IGN Formatter:** Custom Unicode space generator (non-breaking and Hangul spaces) engineered for custom in-game name styling.
 - **CODM Redeem Codes Hub:** Daily updated redemption codes for Garena and Global versions.
 - **Shared data services:** CODM data and Firebase review features use the MOB EXTRA site's centralized browser-side clients in [`assets/js/server/`](../../../../assets/js/server/), so repository endpoints, Firebase configuration, and database operations are not duplicated across pages.

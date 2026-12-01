@@ -6,12 +6,17 @@
     if (!window.MobExtraDataClient) {
       return Promise.reject(new Error('Shared data client is not loaded.'));
     }
+    if (!window.MobExtraTestServerStatus) {
+      return Promise.reject(new Error('Shared test server status helper is not loaded.'));
+    }
 
     return window.MobExtraDataClient.loadTestServer().then(({ data, repositoryNumber }) => {
       const source = data.testServerData;
+      const statusInfo = window.MobExtraTestServerStatus.resolve(source.status, source.releaseDate);
       return {
         data: {
-          isOpen: source.status === 1,
+          isOpen: statusInfo.isOpen,
+          statusInfo,
           lastUpdated: source.lastUpdated || '',
           season: source.season || '',
           releaseDate: source.releaseDate || '',
@@ -40,9 +45,9 @@
 
   function render(data, repository) {
     root.replaceChildren();
-    root.append(element('span', 'small-label', `LIVE TEST BUILD STATUS · REPOSITORY ${repository}`));
+    root.append(element('span', 'small-label', `TEST BUILD STATUS · REPOSITORY ${repository}`));
 
-    const status = element('div', 'ptb-status', data.isOpen ? 'OPEN' : 'CLOSED');
+    const status = element('div', `ptb-status is-${data.statusInfo.mode}`, data.statusInfo.label);
     status.prepend(element('span', `ptb-status-dot${data.isOpen ? ' is-open' : ''}`));
     root.append(status, element('h2', '', data.season || 'CODM public test build'));
 
@@ -51,6 +56,18 @@
     const updated = element('p', 'ptb-last-updated');
     updated.textContent = `Source update: ${data.lastUpdated || 'not listed'} · Build date: ${data.releaseDate || 'not listed'}`;
     root.append(updated);
+
+    const statusNotice = element('aside', `ptb-status-notice is-${data.statusInfo.mode}`);
+    statusNotice.setAttribute('role', 'status');
+    statusNotice.append(
+      element('i', 'fa-solid fa-triangle-exclamation'),
+      element('div', 'ptb-status-notice-copy')
+    );
+    statusNotice.querySelector('.ptb-status-notice-copy').append(
+      element('strong', '', data.statusInfo.noticeTitle),
+      element('p', '', data.statusInfo.notice)
+    );
+    root.append(statusNotice);
 
     // Keep the external links in the document but blurred and non-interactive
     // until the visitor completes the same source-code/disclaimer step.
@@ -61,8 +78,10 @@
     if (!data.links.length) {
       downloadGrid.remove();
       root.append(element('p', 'ptb-closed-note', data.isOpen
-        ? 'The source reports an open test period but has no valid download links yet.'
-        : 'The latest shared source reports that the public test is closed. No active download links are currently available.'));
+        ? 'This test build is shown as live based on its release date, but the shared source has no valid download links yet.'
+        : data.statusInfo.mode === 'stale'
+          ? 'The release date is more than 7 days old and the test server might be closed. No active download links are currently available.'
+          : 'The shared source has no valid download links for the reported test server status.'));
       return;
     }
 
@@ -135,16 +154,21 @@
       disclaimerCopy.textContent = 'I have read and understand this notice, and choose whether to proceed.';
       disclaimerLabel.append(disclaimer, disclaimerCopy);
 
-      const legalNotice = element('aside', 'verification-legal-notice');
-      legalNotice.setAttribute('aria-label', 'External link and test build notice');
-      legalNotice.append(
-        element('strong', '', 'EXTERNAL-LINK & TEST-BUILD NOTICE'),
-        element(
-          'p',
-          '',
-          'MOB EXTRA is an independent resource and is not affiliated with or endorsed by Activision or the Call of Duty franchise. Third parties control linked pages, files, and services; MOB EXTRA does not host, modify, audit, or guarantee them. Destinations, availability, safety, compatibility, eligibility, and terms can change. Check the publisher source and local requirements before proceeding. You choose whether to continue. Rights that cannot legally be excluded remain unaffected.'
-        )
+      const legalNotice = element('details', 'verification-legal-notice');
+      const legalText = element(
+        'p',
+        '',
+        'MOB EXTRA is an independent resource and is not affiliated with or endorsed by Activision or the Call of Duty franchise. Third parties control linked pages, files, and services; MOB EXTRA does not host, modify, audit, or guarantee them. Destinations, availability, safety, compatibility, eligibility, and terms can change. Check the publisher source and local requirements before proceeding. You choose whether to continue. Rights that cannot legally be excluded remain unaffected. '
       );
+      const legalLink = element('a', '', 'Read the full Terms & Legal Disclaimer.');
+      legalLink.href = '../../portfolio/team/vile-tempest-official/pages/codm-ptb-download/legal.html';
+      legalLink.target = '_blank';
+      legalLink.rel = 'noopener noreferrer';
+      legalNotice.append(
+        element('summary', '', 'External links & test-build notice'),
+        legalText
+      );
+      legalText.append(legalLink);
 
       const unlockButton = element('button', 'button button-primary ptb-unlock-button', 'Show test build links');
       unlockButton.type = 'button';
@@ -182,7 +206,7 @@
       verificationForm.append(steps);
       verificationDialog.append(verificationForm);
 
-      const availability = element('aside', `ptb-availability${data.isOpen ? ' is-open' : ' is-closed'}`);
+      const availability = element('aside', `ptb-availability${data.isOpen ? ' is-open' : ' is-closed'} is-${data.statusInfo.mode}`);
       availability.setAttribute('aria-live', 'polite');
       const availabilityIcon = element('span', 'ptb-availability-icon');
       availabilityIcon.append(element('i', data.isOpen ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation'));
@@ -190,20 +214,33 @@
       const availabilityTitle = element('div', 'ptb-availability-title');
       availabilityTitle.append(
         element('span', 'ptb-availability-label', 'CURRENT TEST WINDOW'),
-        element('h3', '', data.isOpen ? 'Test build reported open' : 'Public test build unavailable')
+        element('h3', '', data.statusInfo.mode === 'stale'
+          ? 'Test server might be closed'
+          : data.statusInfo.mode === 'recent'
+            ? 'Live status is estimated'
+            : data.isOpen
+              ? 'Source reports the test build open'
+              : 'Source reports testing closed')
       );
       availabilityHeading.append(availabilityIcon, availabilityTitle);
       availability.append(availabilityHeading);
-      availability.append(element('p', '', data.isOpen
-        ? 'The shared source reports an active test period. Availability can change, so confirm the latest publisher details before installing.'
-        : 'The shared source reports that testing is closed. Players may be unable to sign in or reach game servers until the publisher opens another test period.'));
+      const availabilityMessage = data.statusInfo.mode === 'stale'
+        ? 'The configured release date is over 7 days old. Testing may have ended; check official CODM announcements for current availability.'
+        : data.statusInfo.mode === 'recent'
+          ? 'The one-week live estimate starts from the release date. It does not confirm current sign-in or game-server access.'
+          : data.isOpen
+            ? 'The community source reports the build as open, but this page cannot verify actual server access.'
+            : 'The community source reports testing as closed. Check official announcements for the latest information.';
+      availability.append(element('p', '', availabilityMessage));
 
       const safetyNote = element('div', 'ptb-availability-safety');
       safetyNote.append(
         element('strong', '', 'DOWNLOAD NOTE'),
-        element('p', '', data.isOpen
-          ? 'Before downloading, check that the package is linked by the publisher and is compatible with your device.'
-          : "When the test server is closed, downloading the APK is generally not recommended because you may not be able to access the test until it reopens. Consider waiting for the publisher's next announcement.")
+        element('p', '', data.statusInfo.mode === 'stale'
+          ? 'The test server might be closed because the release date is more than 7 days old. Confirm its current status through official CODM announcements before downloading; waiting may be safer.'
+          : data.isOpen
+            ? 'Before downloading, check that the package is linked by the publisher and is compatible with your device.'
+            : 'The shared source reports testing as closed. Check official publisher announcements before downloading or installing anything.')
       );
       availability.append(safetyNote);
 
@@ -293,6 +330,13 @@
         noteItem.append(element('i', 'fa-solid fa-check'), document.createTextNode(note));
         notes.append(noteItem);
       });
+      const urlPreview = element('div', 'ptb-download-url-preview');
+      urlPreview.append(element('i', 'fa-solid fa-link'));
+      const urlText = element('a', 'ptb-download-url', item.url);
+      urlText.href = item.url;
+      urlText.target = '_blank';
+      urlText.rel = 'noopener noreferrer';
+      urlPreview.append(urlText);
       const link = element('a', 'button button-primary ptb-download-action', isIos ? 'Open iOS invitation ' : `Open ${bitness || 'Android'} download `);
       link.append(element('i', 'fa-solid fa-arrow-up-right-from-square'));
       link.href = item.url;
@@ -301,7 +345,7 @@
       const guideLink = element('a', 'ptb-guide-action', `View ${isIos ? 'iOS' : 'Android'} installation guide `);
       guideLink.append(element('i', 'fa-solid fa-arrow-down'));
       guideLink.href = isIos ? '#ios' : '#android';
-      card.append(type, icon, title, details, compatibility, notes, link, guideLink);
+      card.append(type, icon, title, details, compatibility, notes, urlPreview, link, guideLink);
       grid.append(card);
     });
     return grid;

@@ -19,6 +19,10 @@ document.addEventListener("DOMContentLoaded", () => {
       showRepositoryError(new Error("Shared data client is not loaded."));
       return;
     }
+    if (!window.MobExtraTestServerStatus) {
+      showRepositoryError(new Error("Shared test server status helper is not loaded."));
+      return;
+    }
 
     window.MobExtraDataClient.loadTestServer()
       .then(({ data, repository }) => {
@@ -129,19 +133,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
               <p id="verifyErrorMsg" class="error-feedback"></p>
     
-              <aside class="verification-legal-notice" aria-label="External link and test build notice">
-                <strong>EXTERNAL-LINK &amp; TEST-BUILD NOTICE</strong>
+              <details class="verification-legal-notice">
+                <summary>External links &amp; test-build notice</summary>
                 <p>
                   MOB EXTRA and Vile Tempest Official are independent community resources, not affiliated with or endorsed by Activision or the Call of Duty franchise. Third parties control these links, files, and services; we do not host, modify, audit, or guarantee them. Destinations, availability, safety, compatibility, eligibility, and terms may change. Check publisher sources and local requirements before proceeding. You choose whether to follow a link or install anything; rights that cannot legally be excluded remain unaffected.
                   <a href="legal.html" target="_blank" rel="noopener noreferrer">Read the full Terms &amp; Legal Disclaimer.</a>
                 </p>
-              </aside>
+              </details>
 
               <div class="disclaimer-checkbox-wrapper">
                 <label class="checkbox-container">
                   <input type="checkbox" id="disclaimerCheckbox" />
                   <span class="checkbox-label-text">
-                    I have read and understand this notice and the linked terms, and choose whether to proceed.
+                    I understand these links lead to third-party services and choose to proceed after reviewing the notice and terms.
                   </span>
                 </label>
               </div>
@@ -237,11 +241,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Render Server Info & Download Cards
   function renderServerData(data) {
-    const isOnline = data.status === 1;
-
-    const serverStatusBadge = isOnline
-      ? `<span class="status-badge online"><i class="fa-solid fa-wifi fa-beat-fade"></i> Live</span>`
-      : `<span class="status-badge closed"><i class="fa-solid fa-triangle-exclamation fa-beat-fade"></i> Closed</span>`;
+    const statusInfo = window.MobExtraTestServerStatus.resolve(
+      data.status,
+      data.releaseDate,
+    );
+    const isOnline = statusInfo.isOpen;
+    const serverStatusBadge = `<span class="status-badge ${isOnline ? "online" : "closed"}"><i class="fa-solid ${isOnline ? "fa-wifi" : "fa-triangle-exclamation"}"></i> ${statusInfo.label}</span>`;
+    const statusNotice = `
+      <div class="server-status-notice ${statusInfo.mode}" role="status">
+        <div class="server-status-notice-heading">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <strong>${statusInfo.noticeTitle}</strong>
+        </div>
+        <p>${statusInfo.notice}</p>
+      </div>
+    `;
 
     const releaseDateText =
       data.releaseDate || data.lastUpdated || "Recently Released";
@@ -261,21 +275,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <p style="margin: 0; font-size: 0.88rem;"><strong><i class="fa-solid fa-server"></i> Repo Source:</strong> <span style="color: var(--codm-gold); font-family: var(--font-heading);">${activeRepoName}</span></p>
           <span style="font-size: 0.75rem; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px;">Synchronized</span>
         </div>
-        ${
-          !isOnline
-            ? `
-        <div class="server-closed-notice" style="margin-top: 1rem; background: rgba(230, 34, 34, 0.08); border: 1px solid rgba(230, 34, 34, 0.3); border-left: 3px solid var(--codm-red); padding: 0.85rem 1rem; border-radius: 4px;">
-          <div style="display: flex; align-items: center; gap: 8px; color: var(--codm-red); font-family: var(--font-heading); font-size: 0.95rem; text-transform: uppercase; margin-bottom: 0.4rem;">
-            <i class="fa-solid fa-triangle-exclamation fa-beat-fade"></i>
-            <span>Important Notice: Server Currently Closed</span>
-          </div>
-          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 0.5rem;">
-            The COD Mobile public test server is currently closed. It is not recommended to download or install the APK packages at this time, as players are unable to log in or access the game servers while they are closed.
-          </p>
-        </div>
-        `
-            : ""
-        }
+        ${statusNotice}
       `;
     }
 
@@ -291,11 +291,25 @@ document.addEventListener("DOMContentLoaded", () => {
               .replace(/<i\b[^>]*><\/i>\s*/gi, "")
               .trim();
 
-            const linkOnline =
-              item.status !== undefined ? item.status === 1 : isOnline;
+            let linkOnline = isOnline;
+            if (statusInfo.mode === "recent") linkOnline = true;
+            else if (statusInfo.mode === "stale") linkOnline = false;
+            else if (item.status !== undefined) {
+              linkOnline = window.MobExtraTestServerStatus.isOpenStatus(
+                item.status,
+              );
+            }
+            const cardStatusLabel =
+              statusInfo.mode === "stale"
+                ? "TEST SERVER MIGHT BE CLOSED"
+                : statusInfo.mode === "recent"
+                  ? "TEST SERVER LIVE · ESTIMATED"
+                  : linkOnline
+                    ? "TEST SERVER LIVE"
+                    : "TEST SERVER CLOSED";
             const cardBadge = linkOnline
-              ? `<span class="status-badge online card-status-badge"><i class="fa-solid fa-wifi fa-beat-fade"></i> TEST SERVER LIVE</span>`
-              : `<span class="status-badge closed card-status-badge"><i class="fa-solid fa-triangle-exclamation fa-beat-fade"></i> TEST SERVER CLOSED</span>`;
+              ? `<span class="status-badge online card-status-badge"><i class="fa-solid fa-wifi"></i> ${cardStatusLabel}</span>`
+              : `<span class="status-badge closed card-status-badge"><i class="fa-solid fa-triangle-exclamation"></i> ${cardStatusLabel}</span>`;
 
             return `
             <div class="link-card">
