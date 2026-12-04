@@ -175,7 +175,8 @@
   border-color: #3bbfe966
 }
 
-html[data-theme="light"] .site-nav .nav-top.is-active {
+html[data-theme="light"] .site-nav .nav-top.is-active,
+html[data-theme="light"] .site-nav .nav-top:hover {
   color: var(--lime);
   background: var(--lime-soft);
   border-color: var(--lime-border)

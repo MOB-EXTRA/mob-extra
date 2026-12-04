@@ -381,18 +381,8 @@ button.round-link {
 
 .about-stamp {
   border-color: #2e6880;
-  color: #42c9ee;
   background: radial-gradient(circle, #112537, #0a111b 70%);
   box-shadow: 0 0 40px #1ba6d21a;
-}
-
-.about-stamp span {
-  color: #8b78ff;
-}
-
-.about-stamp i {
-  background: var(--bg);
-  color: #40cbee;
 }
 
 .aside-caption {

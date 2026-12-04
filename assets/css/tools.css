@@ -23,10 +23,60 @@
 .tool-directory-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
 }
+.directory-search {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  width: min(100%, 420px);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.directory-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.directory-search input:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
 .tool-directory-grid .tool-card {
   display: flex;
   flex-direction: column;
   min-height: 200px;
+}
+.tool-directory-grid .directory-card h2 {
+  margin-top: 0;
+}
+.tool-directory-grid .directory-card[hidden],
+.tool-directory-grid .directory-no-results[hidden] {
+  display: none !important;
+}
+.global-search-results {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.global-search-results[hidden] {
+  display: none !important;
+}
+.global-search-status {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.global-search-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 14px;
+}
+.global-search-result {
+  min-width: 0;
 }
 .tool-directory-grid .tool-card p {
   flex: 1;

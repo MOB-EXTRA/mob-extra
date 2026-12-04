@@ -1,87 +1,310 @@
 # MOB EXTRA
 
-Static, mobile-first collection of browser tools, game hubs, guides, and digital resources for MOB EXTRA. The source is maintained here; separate reference projects are not modified.
+MOB EXTRA is a static, mobile-first website that brings together browser tools, mobile-game hubs, guides, portfolios, services, and a storefront preview. The site is built with HTML, CSS, and browser-side JavaScript and is published as a GitHub Pages project site.
 
-## Structure
+> **Architecture note:** `assets/js/server/` is a shared browser-side data/service layer, not a hosted server. Requests to GitHub Pages data repositories, Firebase, analytics, and other providers originate in visitors' browsers. Do not put credentials, private keys, or trusted authorization logic in this repository.
 
-- `index.html` — main landing page and top-level navigation.
-- `pages/hubs/codm/` — CODM redeem code and public test build hubs.
-- `pages/hubs/mlbb/` — MLBB redeem code hub, using the same code hub styles and script as CODM.
-- `pages/hubs/` — directory of all sitemap-listed game hubs; the navigation's “All game hubs” item opens this page.
-- `pages/tools/` — auto-populated tool directory; each utility has its own page under this folder.
-- `pages/portfolio/` — shared portfolio directory with responsive, dynamically populated project case studies and photo galleries, with `team/` for MOB EXTRA project owners and `community/` for hosted member portfolios.
-- `pages/services/` — professional commissions for engineering estimates, CAD/SketchUp, diagrams, software development, and web tools.
-- `pages/store/` — storefront preview with sample products, searchable/filterable catalog, and browser-local demo cart; checkout is intentionally disabled until real products and order processing are configured.
-- `pages/about.html`, `contact.html`, `editorial.html`, `privacy.html`, `terms.html` — ownership, contact, content standards, and policy pages.
-- `assets/css/site.css` — import root for the shared shell and responsive styles.
-- `assets/css/tokens.css` — the single source for the shared dark/light color palette, typography, spacing, and surface tokens used by MOB EXTRA, tools, hubs, the store, and the Marc/Vile portfolios.
-- `assets/css/themes.css` and `assets/css/portfolio-theme.css` — shared component rules for the main site and the themed portfolios; feature styles should consume the central tokens instead of declaring their own palette.
-- `assets/js/theme.js` — device-default startup, saved Light/Dark preference, dynamic injection of the shared appearance control on Marc and Vile pages, and loading of the shared scroll-header controller.
-- `assets/js/scroll-header.js` and `assets/css/scroll-header.css` — shared hide-on-scroll-down and reveal-on-scroll-up behavior for top-pinned headers. Pages using `theme.js` receive it automatically; Carl's independent portfolio loads the controller directly.
-- `assets/css/content-pages.css`, `redeem-hubs.css`, `ptb-hub.css`, `portfolio.css`, `tools.css` — focused page modules loaded only by the pages that use them.
-- `assets/css/media-embeds.css` and `assets/js/media-embeds.js` — reusable responsive 16:9 YouTube preview cards with a thumbnail-loading skeleton, play affordance, and accessible failure state. For another video, reuse the `.media-embed` anchor markup, changing its YouTube watch URL, thumbnail video ID, and accessible title. Selecting the card opens YouTube’s watch page; the device may route it to the YouTube app.
-- `assets/css/animations/` and `assets/js/animations/` — shared animation styles and viewport replay controller. It observes static and dynamically added content, emits `site:motion-enter` / `site:motion-leave` for scripted effects, and also runs inside portfolio pages opened through the shared viewer. Portfolio-specific art and motion styles remain with each portfolio.
-- `assets/js/site.js` — shared navigation, scroll reveals, and footer year.
-- `assets/js/server/` — the browser-side service layer. `api.js` is the public entry point for page and portfolio modules; `firebase.js` owns the Firebase SDK and Firestore operations; `shared-data.js` owns the mirrored GitHub data requests and failover; `test-server-status.js` applies the shared seven-day release-date estimate used by both CODM PTB hubs; review policy, identity, and catalog helpers stay beside those adapters.
-- `assets/js/portfolio-showcase.js` — reusable sitemap-driven portfolio cards shared by the home page and portfolio directory. Add `<div data-portfolio-showcase></div>` and load this file after `components.js` to place the same section elsewhere. Portfolio details come from their sitemap-listed page metadata.
-- `assets/js/pages/` — page behavior kept separate for game hubs, CODM test builds, and browser utilities.
-- `assets/css/store.css` and `assets/js/pages/store.js` — focused storefront presentation, sample catalog, filters, and non-purchasable local cart.
-- `assets/ads/` — site-wide sponsored promotion configuration, placement loader, and styles. Edit `config.json` to update promotions or set `enabled` to `false` to turn them off.
-- `assets/js/review-bootstrap.js`, `assets/js/review-widget.js`, and `assets/css/review-widget.css` — shared review bootstrap, live review panel, and submission form. MOB EXTRA pages use the shared bootstrap; owner-managed Vile Tempest and Marc Johnford portfolio pages opt in with metadata. Third-party portfolios are excluded by default.
-- `assets/img/` — shared MOB EXTRA brand artwork. All embedded projects use `img/` for image folders inside their own `assets/` directories.
+## Contents
 
-## Consolidated source projects
+- [Quick start](#quick-start)
+- [Site map](#site-map)
+- [Repository structure](#repository-structure)
+- [Shared site architecture](#shared-site-architecture)
+- [Data sources and integrations](#data-sources-and-integrations)
+- [Reviews](#reviews)
+- [Themes, responsive UI, and accessibility](#themes-responsive-ui-and-accessibility)
+- [How to add or change content](#how-to-add-or-change-content)
+- [Validation and deployment](#validation-and-deployment)
+- [Privacy, advertising, and operational limits](#privacy-advertising-and-operational-limits)
 
-| Read-only project in `?\?\GitHub` | New MOB EXTRA destination                                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `Vile-Tempest-Official`           | Home, CODM hubs, tools, portfolio, and professional services pages                                                 |
-| `CODM.TestServer.DL.Link`         | CODM test build guide and its original shared status repositories                                                  |
-| `marc-johnford-cagatin`           | `pages/portfolio/team/marc/` with its own CSS modules, JavaScript, project data, galleries, images, and legal page |
-| `carl-vincent-cagatin`            | `pages/portfolio/team/carl/` with its own CSS, animation/navigation scripts, profile images, and legal page        |
-| `vile-tempest-official`           | `pages/portfolio/team/vile-tempest-official/` with its existing site assets and pages                              |
+## Quick start
 
-CODM and MLBB redeem listings, CODM test-build status, and Carl Vincent's portfolio projects are read from the three mirrored shared-data repositories. The shared client reads project folders and actual image filenames from a generated static index, then loads each `project.json` and its images from the shared-data mirrors. Marc Johnford's page uses the same loader for screenshots owned by `team-user-1`; adding or moving image files in a listed project folder is reflected after the scheduled index refresh. A scheduled GitHub Actions workflow inspects the mirrors' Git trees and updates that index without browser-side GitHub API calls. Carl's portfolio displays every filename in each project's `images` array in a clickable gallery. Pages use the same client-side loader, which races the mirrors for the first valid response, validates/parses the source, and reports clear failures if the repositories are unavailable. Firebase review configuration, SDK initialization, and shared review operations are centralized alongside it. The deployed MOB EXTRA site remains static; the `server/` folder is a browser-side service layer, not a hosted backend, so it must not contain secrets or be treated as a security boundary.
+There is no package manager, framework build, or dependency-install step. To preview locally:
 
-To change the mirror host, repository preference, request timeout, or source parsing, edit `assets/js/server/shared-data.js` once. To add another game's redeem-code data, add its repository folder to `REDEEM_CODE_GAMES` there, add the game's display name/default region to `GAME_CONFIG` in `assets/js/pages/redeem-hub.js`, then use `loadRedeemCodes("<game>")` from the page. Current supported source files are `codm-redeem-code/redeem-codes.js`, `mlbb-redeem-code/redeem-codes.js`, and `codm-test-server/codm-config.js`. Portfolio pages set a `shared-portfolio-owner` meta tag to the shared repository's owner ID and call `loadPortfolioProjects(ownerId)`; adding a project folder with a valid `project.json` under `portfolio/<owner>/project/` makes it discoverable without browser-side GitHub API calls. The generated index is `assets/data/shared-portfolio-project-index.json`; `.github/workflows/update-shared-portfolio-project-index.yml` refreshes it every 15 minutes by inspecting Git trees over Git transport and records direct image filenames as well as project folders. The static index is refreshed automatically and the page loads it relative to the shared client script, including on the GitHub Pages project path. Main hub pages, Marc's portfolio, and the Vile Tempest portfolio's equivalent CODM pages use the shared module; do not add repository URLs or fallback logic to individual page scripts.
+1. Open the repository root in an editor.
+2. Start a static HTTP server from the repository root (for example, VS Code Live Server or `python -m http.server 5500`).
+3. Generate the sitemap catalog and static directory cards with `node scripts/sync-static-directories.js`.
+4. Open the server's URL in a browser and test both the root page and the `/pages/` routes.
 
-Both CODM PTB hubs use `assets/js/server/test-server-status.js`: a release date less than seven days old is shown as estimated live, while an older release is shown as “might be closed,” even if a repository status flag was not updated. This is a conservative date-based estimate, not a real-time connection to CODM; the pages tell visitors to confirm availability through official announcements.
+Use an HTTP server rather than opening files with `file://`. Shared navigation, JavaScript modules, sitemap discovery, and remote data requests rely on browser HTTP behavior. Static directory links are committed/generated into the HTML, so directory content remains available to crawlers and visitors without JavaScript; client-side code adds search filtering.
 
-The retired standalone project sites are not used for internal navigation. Game publisher links, creator contact channels, and the shared-data repositories listed above remain external by design.
-Marc Johnford and Vile Tempest Official keep their page layouts and artwork, but use the central MOB EXTRA palette and appearance preference on every page, including embedded portfolio views. Add the portfolio marker and shared theme assets when creating portfolio pages. Carl Vincent's portfolio remains independent and must not load the shared portfolio theme.
+## Site map
 
-## Adding pages to shared navigation and directories
+| Route | Purpose |
+| --- | --- |
+| `/` | Home page, resource links, and featured portfolio showcase. |
+| `/pages/gaming/` | Static game directory for current and future game resources. |
+| `/pages/gaming/codm/` | CODM overview and automatically synchronized CODM resources. |
+| `/pages/gaming/codm/redeem-codes/` | Shared-data CODM redeem-code hub. |
+| `/pages/gaming/codm/ptb-hub/` | CODM public test-build guide and shared-status view. |
+| `/pages/gaming/mlbb/` | MLBB overview and automatically synchronized MLBB resources. |
+| `/pages/gaming/mlbb/redeem-codes/` | Shared-data MLBB redeem-code hub. |
+| `/pages/gaming/mlbb/ptb-hub/` | MLBB advanced-server information; no live source or download is currently claimed. |
+| `/pages/web-dev/` | Static directory for web-development utilities. |
+| `/pages/gaming/codm/ign-formatter/` | Client-side CODM name formatter. |
+| `/pages/web-dev/px-rem-converter/` | PX/REM converter, batch CSS converter, and `clamp()` helper. |
+| `/pages/programming/` | Directory reserved for programming guides and utilities. |
+| `/pages/portfolio/` | Portfolio directory and shared portfolio showcase. |
+| `/pages/portfolio/team/marc/` | Marc Johnford portfolio, including project gallery and legal page. |
+| `/pages/portfolio/team/carl/` | Engr. Carl Vincent portfolio, remote project gallery, and `legal.html`. |
+| `/pages/portfolio/team/vile-tempest-official/` | Vile Tempest Official portfolio and CODM utility pages; linked from Marc's featured project. |
+| `/pages/services/` | Searchable/filterable professional service catalog, portfolio links, and project consultation information. |
+| `/pages/store/` | Searchable/filterable storefront preview with a local demo cart; no live checkout. |
+| `/pages/about.html`, `/pages/contact.html` | Site information and contact form. |
+| `/pages/editorial.html` | Editorial and content standards. |
+| `/pages/privacy.html`, `/pages/terms.html` | Site privacy and terms. |
+| `/404.html` | Custom GitHub Pages not-found page. |
 
-The shared navigation, homepage scrolling ticker, and page directories discover pages from `sitemap.xml`. The portfolio showcase reads each profile's metadata from its sitemap-listed HTML page and builds the card automatically. Current profiles belong in `pages/portfolio/team/`; externally hosted member profiles belong in `pages/portfolio/community/`. Each group gets a heading in the shared showcase. Portfolio cards, navigation, and ticker links open through the shared viewer so the portfolio can retain its design and users always have one consistent return button. To add a tool, add its page URL to the sitemap and set these metadata tags in its HTML `<head>`:
+The website's public page catalog and route inventory are based on `sitemap.xml`. Directory routes are served through `index.html` in their respective folders.
+
+## Repository structure
+
+```text
+.
+├── index.html                         # Home page
+├── 404.html                           # GitHub Pages not-found page
+├── sitemap.xml                        # Public route catalog for search and discovery
+├── robots.txt                         # Crawler policy and sitemap location
+├── ADSENSE-READINESS.md               # Advertising review checklist/status
+├── assets/
+│   ├── ads/                           # First-party promotion config, styles, loader
+│   ├── data/                          # Generated project index and site catalog
+│   ├── img/                           # MOB EXTRA identity and shared artwork
+│   ├── css/                           # Shared styles, tokens, and feature modules
+│   │   └── animations/                # Motion and review animation styles
+│   ├── font-awesome/                  # Shared icon fallback CSS and JavaScript
+│   └── js/
+│       ├── animations/                # Shared animation/replay behavior
+│       ├── pages/                     # Feature-specific hub, tool, and store logic
+│       └── server/                    # Shared GitHub/Firebase browser adapters
+├── pages/
+│   ├── gaming/                        # Game directory, CODM, MLBB, and game-specific tools
+│   ├── web-dev/                       # Web-development tools and directory
+│   ├── programming/                   # Programming directory
+│   ├── portfolio/                     # Directory and portfolio sites
+│   │   ├── team/                      # MOB EXTRA team/owner portfolios
+│   │   └── community/                 # Reserved for hosted community portfolios
+│   ├── services/                      # Services page
+│   ├── store/                         # Store preview
+│   └── *.html                         # About, contact, editorial, policies
+├── scripts/
+│   ├── generate-shared-portfolio-project-index.js
+│   └── sync-static-directories.js     # Builds the site catalog and HTML card fallbacks
+└── .github/workflows/
+    ├── update-shared-portfolio-project-index.yml
+    └── sync-static-directories.yml
+```
+
+### Shared assets
+
+#### CSS
+
+- `assets/css/site.css` is the shared-site stylesheet entry point. It imports the base, navigation, components, page styles, footer, animation styles, responsive rules, and theme overrides.
+- `assets/css/tokens.css` defines shared theme colors, surfaces, typography, and other design tokens.
+- `assets/css/themes.css` contains shared light-theme component overrides.
+- `assets/css/navigation.css`, `components.css`, `footer.css`, and `responsive.css` style shared site UI.
+- Feature styles are kept in focused files such as `content-pages.css`, `redeem-hubs.css`, `ptb-hub.css`, `tools.css`, `codm-ign-formatter.css`, `px-rem-tool.css`, `store.css`, and `contact.css`.
+- `assets/css/portfolio-theme.css` applies shared MOB EXTRA theme tokens and appearance behavior to themed owner portfolios. `portfolio-return.css` styles the return control used by the shared portfolio viewer.
+- `assets/css/review-widget.css` and `service-reviews.css` style reviews; `verification-ui.css` styles verification dialogs/countdowns.
+- `assets/font-awesome/fontawesome-fallback.css` and `assets/font-awesome/fontawesome-fallback.js` provide accessible visual icon fallbacks if the external Font Awesome stylesheet cannot load.
+
+#### JavaScript
+
+- `assets/js/components.js` builds the common site header and footer, loads shared site configuration when needed, and reads `assets/data/site-catalog.json` for shared navigation. It falls back to sitemap/page-metadata discovery if the generated catalog is unavailable.
+- `assets/js/site.js` initializes shared navigation, including its mobile menu, reveal behavior, and common site interactions.
+- `assets/js/theme.js` applies the saved or device-default color preference and installs the appearance control on eligible portfolio pages. `scroll-header.js` provides shared scroll-aware header behavior.
+- `assets/js/global-search.js` provides reusable search with shared catalog indexing, a domain synonym dictionary, relevance ranking, and typo tolerance. Add `data-global-search` to an input inside its `data-static-directory` container to limit results to that folder and its nested routes (for example, CODM results stay within `gaming/codm`, while `gaming` includes all game hubs). Inputs outside a directory container search site-wide. Load the script after `components.js`; static directory cards remain the no-JavaScript fallback. `portfolio-showcase.js` uses the generated sitemap catalog to discover portfolio entries.
+- `assets/js/pages/` contains feature logic: CODM formatter, CODM PTB guide, redeem hubs, PX/REM tool, and store preview.
+- `assets/js/server/` owns shared external data and review service adapters; see [Data sources and integrations](#data-sources-and-integrations).
+- `assets/js/review-bootstrap.js`, `review-widget.js`, `review-stars.js`, and `service-reviews.js` provide shared review initialization, display, and submission behavior.
+- `assets/js/animations/replay.js` coordinates viewport-triggered and dynamically inserted animation behavior.
+- `assets/js/contact.js`, `media-embeds.js`, `portfolio-return.js`, `portfolio-showcase.js`, `scroll-header.js`, and `verification-*.js` support their corresponding reusable page features.
+- `assets/js/site-config.js` centralizes shared contact details and the view-counter endpoint/configuration.
+
+#### Page-local portfolio assets
+
+Portfolio pages preserve their own presentation and scripts while reusing shared services selectively:
+
+- `pages/portfolio/team/marc/assets/css/style.css` imports the focused modules in `assets/css/modules/`. The matching `assets/js/` directory contains Marc-specific navigation, project data/gallery behavior, contact, branding, and animation logic. Local work descriptions are organized under `works/`, with `works/manifest.json` listing project JSON files.
+- `pages/portfolio/team/carl/assets/css/` and `assets/js/` contain Carl's portfolio styles, recent-project gallery, animations, and navigation behavior. Its legal page uses `assets/css/legal.css`.
+- `pages/portfolio/team/vile-tempest-official/assets/` contains Vile Tempest's portfolio styling, navigation, data loader, search/filter, and other site behavior. The nested `pages/codm-ptb-download/` and `pages/codm-redeem-codes/` directories keep their own markup, CSS, scripts, and legal pages.
+- Portfolio image assets live with their portfolio under `assets/img/`; shared brand artwork lives in the root `assets/img/`.
+
+`pages/portfolio/community/` is currently a reserved location with a README, not a populated set of live community profile pages.
+
+## Shared site architecture
+
+### Static pages and common shell
+
+Most MOB EXTRA pages contain `[data-site-header]` and `[data-site-footer]` placeholders and load the shared `assets/js/components.js`. The component script replaces those placeholders with the common header/footer, then uses `sitemap.xml` page metadata to populate navigation, directories, and related discovery UI. `assets/js/site.js` provides the shared interactive behavior.
+
+Paths to shared assets are relative to the HTML file, so a page nested more deeply under `pages/` must use the correct number of `../` segments. Use the existing neighboring page as a template.
+
+### Sitemap metadata
+
+`scripts/sync-static-directories.js` reads the sitemap, extracts metadata and each page's top-level parent folder, writes `assets/data/site-catalog.json`, and renders cards into marked directory sections. Homepage Gaming cards are selected by their `pages/gaming/` route, so tools and hubs in that folder appear there; pages marked `nav-section="tools"` also appear in Utilities, even if they are already listed under Gaming. Gaming card artwork automatically uses the game name from its folder, with known display names for CODM and MLBB and a readable folder-name fallback for new games. New pages are discovered after they are added to the sitemap and given the standard navigation metadata. Run the script after changing routes or page metadata. The `sync-static-directories.yml` workflow runs on relevant pushes and manual dispatch, then commits generated output when it changes. Static cards are present in the HTML before JavaScript runs; search is progressive enhancement only.
+
+Directory and navigation entries are sourced from pages listed in `sitemap.xml`; their page metadata supplies labels and descriptions. Typical fields include:
 
 ```html
 <meta name="nav-section" content="tools" />
-<meta name="nav-label" content="Your tool name" />
-<meta
-  name="nav-description"
-  content="A short description shown in the tools directory."
-/>
+<meta name="nav-label" content="Example tool" />
+<meta name="nav-description" content="A concise directory description." />
 ```
 
-For a game page, use `nav-section` value `hubs`; for a portfolio or other section page, use `more`. The shared menu and matching directory fetch sitemap-listed pages and read their labels/descriptions, so there is no separate navigation list to edit. The homepage ticker uses the same entries as clickable links and loops them smoothly. Review forms also read this sitemap catalog: hubs and tools are added automatically to the utility selector, and the current page category/feature is preselected. Individual tool and hub pages also receive a compact review form above their primary content automatically; common placement targets include `.tool-workspace`, `.formatter-page-content`, `[data-ptb-root]`, and `.content-grid`. For a new layout, use `data-review-primary` on the element the quick form should precede. Keep new tools and hubs in the sitemap with their `nav-section` and `nav-label` metadata; the shared shell and review bootstrap add both review forms without page-specific form or Firebase HTML. Optional `review-category` and `review-feature` metadata can override the default for specialized pages. Ensure the page uses the shared header/footer placeholders and loads `assets/js/components.js` using the correct relative asset path.
+Use `nav-section="hubs"` for game pages, `nav-section="tools"` for utilities, and `nav-section="more"` for portfolio or other catalog entries. Add `directory-category` to pages that should appear in a generated directory. Current values include `gaming`, `gaming/codm`, `gaming/mlbb`, and `web-dev`; programming entries can use `programming`. Portfolio pages also use `portfolio-group="team"` or `portfolio-group="community"` and `directory-*` metadata for their showcase cards. Add a new public page to the sitemap as well as adding its metadata; metadata on an unlisted page does not make it discoverable.
 
-To add a portfolio, place it under `pages/portfolio/team/<slug>/` or `pages/portfolio/community/<slug>/`, add its entry URL to `sitemap.xml`, and add `nav-section=more`, `nav-label`, and `portfolio-group` (`team` or `community`) metadata. Add `nav-description`, `directory-title`, `directory-kicker`, `directory-image`, and `directory-logo` metadata for its card. Use `assets/img/thumbnail.png` for the artwork and `assets/img/favicon.png` for the card logo when those are the portfolio's designated files. The shared showcase, navigation, and ticker then populate from those page metadata; no card markup needs to be duplicated. Third-party portfolios do not receive reviews unless explicitly approved. For an owner-managed portfolio, add `<meta name="review-enabled" content="true" />` and load the shared `assets/js/review-bootstrap.js` module on each standalone HTML page; the portfolio viewer also applies this bootstrap automatically. Do not add a portfolio-specific review form or Firebase code.
+### Themes and shared UI
 
-## Adding another game hub
+The main site and eligible portfolio pages support `system`, `light`, and `dark` appearance preferences. The selected preference is stored in browser local storage; system mode follows the device color preference. Shared tokens and theme overrides provide a consistent palette, while portfolio-specific styles retain each site's layout and identity.
 
-Create a game directory under `pages/`, link `redeem-hubs.css`, and load `assets/js/pages/redeem-hub.js` with a `data-code-hub` attribute. Keep the shared `.page-hero`, `.hub-meta`, `.hub-lead-grid`, `.content-grid`, `.code-toolbar`, `.code-grid`, `.steps-grid`, and FAQ patterns. Add a source adapter in the page script when that game's data format differs. Keep region filters, source dates, publisher routes, and empty states specific to the game, then add the page to the home cards and shared footer navigation.
+Marc, Carl, and Vile Tempest pages identify their portfolio through `<meta name="mob-extra-portfolio" content="...">`. They use a shared appearance control and theme integration, but their own page styles differ. Carl's engineering portfolio has its own style system and palette; do not replace it with a copied Marc or Vile layout.
 
-## Publishing and advertising setup
+The shared navigation and appearance controls support mouse, keyboard, and touch interaction. Keep mobile targets large enough to tap, retain visible focus indicators, and test at narrow widths as well as desktop sizes when changing shared CSS.
 
-Pages are plain HTML/CSS/JS and can be served by GitHub Pages or another static host. Before production, set the permanent domain and page canonicals, inspect every external link, and replace the static code dates with a maintenance process. Advertising is intentionally not injected until the owner has an AdSense account and the actual production domain is reviewed. Use `ADSENSE-READINESS.md` for the publisher setup checklist.
+## Data sources and integrations
 
-The root `404.html` is the custom not-found page used automatically by GitHub Pages. Other static hosts may require their own setting to serve this file for missing routes. Its base URL adjusts for the GitHub project path and the current local preview path.
+### Shared-data repositories
 
-Google decides site eligibility after review. A well-organized site does not guarantee account approval or ad serving.
+The data adapter reads public files from three mirrored GitHub Pages repositories:
 
-## Community reviews
+```text
+https://mob-extra.github.io/MOBEXTRA.github.shared-data-repo.1/
+https://mob-extra.github.io/MOBEXTRA.github.shared-data-repo.2/
+https://mob-extra.github.io/MOBEXTRA.github.shared-data-repo.3/
+```
 
-The shared review widget reads and writes the existing Firebase `site_reviews` collection. Keep all Firebase SDK loading, subscriptions, lookups, and writes in `assets/js/server/firebase.js`; page and portfolio modules should import review operations from `assets/js/server/api.js`, never initialize Firebase or import Firestore directly. Keep review eligibility in `assets/js/server/review-policy.js`, bootstrap/injection in `assets/js/review-bootstrap.js`, presentation and submission behavior in `assets/js/review-widget.js`, sitemap-based category/feature discovery in `assets/js/server/review-catalog.js`, and layout in `assets/css/review-widget.css`. MOB EXTRA pages receive reviews through the shared shell, including policy pages. Owner-managed Vile Tempest and Marc Johnford portfolio pages opt in with `review-enabled=true`; third-party portfolios such as Carl Vincent are not eligible. Reviews are associated with the selected feature or, for other categories, the current page. That lets a review submitted from one page be found and edited from another page when both select the same feature. Legacy reviews remain in the feed but are not editable by the new feature-scoped flow. Utilities reviews require a selected hub/tool, populated from sitemap-listed pages. The compact tool/hub form routes submissions through the same review lookup, edit, validation, and Firebase flow as the full review form. Reviews are public once submitted.
+The browser-side client is `assets/js/server/shared-data.js`. It coordinates mirror requests, timeout/failover behavior, parsing, validation, and portfolio project loading. Its public interface is exposed as `window.MobExtraDataClient`:
 
-## Sponsored promotions
+- `loadRedeemCodes(game)` loads CODM or MLBB redeem-code source data.
+- `loadTestServer()` loads CODM test-server configuration.
+- `loadPortfolioProjects(ownerId)` reads a portfolio owner's indexed project folders, validates their `project.json` files, and returns project records and image URLs.
 
-The shared loader adds responsive MOB EXTRA promotions below each page's hero and, on longer pages, near the footer. These are first-party promotions rather than third-party ad-network inventory. Manage sponsor labels, copy, destinations, button text, and matching keywords in `assets/ads/config.json`. Campaigns are matched against the current page; unmatched campaigns remain eligible through a 25% exploration share. On longer pages a second distinct campaign may fill the footer placement. Layout styles and placement behavior are in the same folder. Pages under the Marc Johnford and Carl Vincent portfolios are excluded. External ad networks require their own real publisher and placement IDs and are not enabled by this setup.
+Page-specific code should call this client rather than build its own mirror URLs or fallback logic. The currently supported source paths are `codm-redeem-code/redeem-codes.js`, `mlbb-redeem-code/redeem-codes.js`, and `codm-test-server/codm-config.js`. Portfolio project data follows `portfolio/<owner-id>/project/<folder>/project.json`.
+
+The client uses a generated static folder/image index at `assets/data/shared-portfolio-project-index.json`. The generator reads file listings supplied by Git, not repository blobs or browser-side GitHub API calls. The scheduled/manual GitHub Actions workflow in `.github/workflows/update-shared-portfolio-project-index.yml` refreshes the index every 15 minutes and on manual dispatch. The workflow clones each mirror, lists its portfolio tree, runs the Node script, and commits the index only if it changed.
+
+To change shared repository hosts, mirror ordering, timeouts, source parsers, or data validation, update `assets/js/server/shared-data.js`. To change how the static portfolio index is generated, update the script and its workflow together.
+
+Remote portfolio `project.json` records are validated before display. Required fields currently include `slug`, `type`, `title`, `description`, `status`, `area.value`, `area.unit`, `location`, `budget.display`, `completed` (`YYYY-MM`), a non-empty `scope` string array, `qualityAssurance`, `coverImage`, and a non-empty `images` filename array that contains the cover image. Image values are filenames (not paths); the project images are resolved against the shared repository's project folder.
+
+### Test-server availability estimate
+
+`assets/js/server/test-server-status.js` exposes `window.MobExtraTestServerStatus`. The CODM PTB pages use its release-date resolver:
+
+- A valid release date younger than seven days is labeled `LIVE · ESTIMATED`.
+- A release date at least seven days old is labeled `MIGHT BE CLOSED`.
+- Missing or future release dates fall back to the source-reported status.
+
+This is a date-based community estimate, not a live check against CODM servers. The PTB pages should continue to state that users must confirm availability through official announcements.
+
+### Firebase and site configuration
+
+`assets/js/server/firebase.js` is the sole Firebase SDK/Firestore adapter for community reviews. `assets/js/server/api.js` re-exports the review-facing services/helpers to consumers. Keep Firestore imports and operations in the adapter; page modules should not initialize a second Firebase app or query Firestore directly.
+
+`assets/js/site-config.js` centralizes shared contact details, mailto generation, and the CounterAPI view-counter endpoint and display offset. These settings are public browser configuration, not secrets. Third-party providers process requests according to their own policies; see the site privacy pages and verify live provider configuration when it changes.
+
+### Hosted portfolio project data
+
+Marc and Carl set `shared-portfolio-owner` metadata and use the shared data client to load portfolio project records. Remote project JSON provides project details; the generated index provides folder and image-file discovery. The project cards and galleries are rendered by portfolio-specific scripts. Marc also keeps locally maintained project metadata under `pages/portfolio/team/marc/works/`.
+
+## Reviews
+
+The shared review feature is implemented across these layers:
+
+| File | Responsibility |
+| --- | --- |
+| `assets/js/review-bootstrap.js` | Determines eligibility, injects review UI, and initializes feature context. |
+| `assets/js/review-widget.js` | Review form, editing/submission flow, and main widget behavior. |
+| `assets/js/service-reviews.js` | Live review feed and review display/analytics behavior. |
+| `assets/js/server/api.js` | Shared module entry point for review services. |
+| `assets/js/server/firebase.js` | Firebase initialization, Firestore reads/writes, subscriptions, and username registry. |
+| `assets/js/server/review-catalog.js` | Sitemap catalog, page context, category, feature options, and target IDs. |
+| `assets/js/server/review-identity.js` | Browser review identity and username normalization/validation helpers. |
+| `assets/js/server/review-policy.js` | Determines whether a portfolio route is review-enabled. |
+| `assets/js/server/review-config.js` | Review initialization configuration. |
+| `assets/css/review-widget.css` and `service-reviews.css` | Shared review layout and presentation. |
+
+MOB EXTRA pages opt in through the shared site bootstrap. Portfolio routes are excluded by default; owner-managed portfolios opt in with `<meta name="review-enabled" content="true" />` and the shared review bootstrap module. Do not add a separate review form or Firebase client to a page.
+
+The catalog uses the current page and sitemap metadata to choose a default category/feature. `Utilities` reviews require a selected utility/hub; available choices come from sitemap-listed pages and can grow without editing the shared form markup. Review targets are feature-scoped for selected utilities and page-scoped for other categories. Visitors can see submitted reviews; review access/editing is tied to the browser's stored device identity and the implemented review flow, not to account authentication.
+
+## How to add or change content
+
+### Add a tool or hub page
+
+1. Create the page under `pages/web-dev/` or `pages/gaming/`.
+2. Reuse the common shell placeholders and load `components.js` and `site.js` with correct relative paths.
+3. Add the page URL to `sitemap.xml` and provide `nav-section`, `nav-label`, and `nav-description` metadata.
+4. Link shared styles from `assets/css/` and put page-specific behavior in `assets/js/pages/` when it is reusable or substantial.
+5. For a tool or hub review category, add `review-feature` or `review-category` metadata only when the automatic page context should be overridden. Use `data-review-primary` to identify a custom primary content element for compact review placement.
+6. For a data-driven redeem hub, mark its root with `data-code-hub="<game>"`, load `assets/js/server/shared-data.js`, and load `assets/js/pages/redeem-hub.js`. Supported games must also be configured in the shared adapter and the page module.
+7. For a PTB view, use the shared data client and test-server status resolver rather than duplicating source requests or release-date rules.
+
+### Add a portfolio
+
+1. Place it in `pages/portfolio/team/<slug>/` or `pages/portfolio/community/<slug>/`.
+2. Add its entry URL to `sitemap.xml`.
+3. Set `nav-section="more"`, `nav-label`, `nav-description`, and `portfolio-group`. Add `directory-title`, `directory-kicker`, and the appropriate `directory-image`, `directory-image-webp`, `directory-image-alt`, `directory-logo`, and `directory-logo-alt` metadata when the showcase should use artwork.
+4. Keep portfolio CSS, JavaScript, and images under that portfolio's own `assets/` directory.
+5. If it is owner-managed and approved for reviews, add `review-enabled="true"` and load the shared review bootstrap on each standalone HTML page. Third-party/community portfolios do not automatically receive review widgets.
+6. If it displays projects from shared-data repositories, set `shared-portfolio-owner` and use `MobExtraDataClient.loadPortfolioProjects(ownerId)`. Ensure project records follow the validated schema and image files are directly inside the indexed project folder.
+
+The shared portfolio showcase at the home page and portfolio directory is rendered by `assets/js/portfolio-showcase.js`; its entries come from sitemap metadata rather than duplicated card markup.
+
+### Add another redeem-code game
+
+1. Add its repository folder mapping and source parser to `assets/js/server/shared-data.js`.
+2. Add the game's display name/default region and data handling to `assets/js/pages/redeem-hub.js`.
+3. Add a page with the `data-code-hub` value matching the adapter key and use the shared redeem-hub styles/markup patterns.
+4. Add the page metadata and URL to `sitemap.xml`.
+5. Add or update directory/homepage links only where the presentation is intentionally curated; sitemap-driven catalogs should not need a separate list.
+
+### Update branding, contact, or promotions
+
+- Update common color/type tokens in `assets/css/tokens.css`, not scattered copies of the shared palette.
+- Update site email and view-counter settings in `assets/js/site-config.js`.
+- Update first-party promotion copy, destination, keywords, or enabled state in `assets/ads/config.json`; loader and CSS are in `assets/ads/`.
+- Update sitemap and `robots.txt` if the canonical deployment domain or project path changes. Review page canonical/SEO metadata when moving routes.
+
+## Validation and deployment
+
+There is currently no npm manifest, build step, or repository test runner. At minimum, after a change:
+
+1. Serve the repository root over HTTP.
+2. Open each affected route and verify navigation, theme selection, page-specific controls, data loading, and empty/error states.
+3. Test a narrow mobile viewport, a tablet viewport, and desktop. Check for horizontal overflow and that menus/controls remain reachable by keyboard, mouse, and touch.
+4. Regenerate and verify sitemap-derived HTML/catalog output:
+
+   ```sh
+   node scripts/sync-static-directories.js
+   ```
+
+5. Check JavaScript syntax for changed scripts with Node, for example:
+
+   ```sh
+   node --check assets/js/site.js
+   node --check assets/js/server/shared-data.js
+   ```
+
+6. For shared-data changes, test successful loading and mirror/data failure states. For review changes, verify the form, feed, category selection, and Firebase rules in the intended Firebase project.
+7. For portfolio index generator changes, run the GitHub Actions workflow or run the generator with one file listing per shared-data repository:
+
+   ```sh
+   node scripts/generate-shared-portfolio-project-index.js repo-1-files.txt repo-2-files.txt repo-3-files.txt
+   ```
+
+   Each listing should contain repository-relative Git paths, one per line. The script writes `assets/data/shared-portfolio-project-index.json`.
+
+The GitHub Pages site is hosted from this repository at the configured project path. Before publishing route/domain changes, verify asset URLs, canonical URLs, sitemap entries, `robots.txt`, the 404 route, and the production browser console.
+
+## Privacy, advertising, and operational limits
+
+- This repository is a static client application. It has no application server or server-side secret storage.
+- GitHub shared-data repositories are public and read by visitor browsers. Firebase review data is also accessed client-side; Firestore security rules must enforce allowed operations and must be reviewed independently of client code.
+- The site uses third-party services including Firebase, Google Tag Manager/analytics configuration, CounterAPI, Google Fonts, Font Awesome CDN, and GitHub Pages data repositories. Their availability and data practices are external dependencies.
+- `assets/ads/` currently serves first-party MOB EXTRA promotions; it is not an AdSense integration. No ad-network publisher/unit IDs are configured by this site code. `ADSENSE-READINESS.md` documents the current state and a pre-application checklist.
+- A verification dialog, client-side code check, or hidden UI is not authentication or a security boundary. Do not rely on it to protect private content or secrets.
+- Public test-server status, redeem-code sources, and third-party project data can become stale or unavailable. Show source context and avoid promising real-time accuracy.
+- Google independently determines publisher eligibility and ad delivery. A privacy page or technical checklist does not guarantee approval.
+

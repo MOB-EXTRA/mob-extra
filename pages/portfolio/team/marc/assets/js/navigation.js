@@ -28,27 +28,35 @@ function initializeNavigation() {
   });
 
   const setActiveLink = (activeLink) => {
-    nav.querySelectorAll('a[href^="#"]').forEach((link) => {
+    nav.querySelectorAll('a[href^="#"], a[data-active-section]').forEach((link) => {
       const isActive = link === activeLink;
       link.classList.toggle("is-active", isActive);
-      if (isActive) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+      if (isActive && link.matches('a[href^="#"]')) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
     });
   };
 
   const getSectionLinks = () =>
-    Array.from(nav.querySelectorAll('a[href^="#"]'))
+    Array.from(nav.querySelectorAll('a[href^="#"], a[data-active-section]'))
       .map((link) => {
         let target = null;
         try {
-          const id = decodeURIComponent(link.hash.slice(1));
+          const id = decodeURIComponent(
+            link.dataset.activeSection || link.hash.slice(1),
+          );
           target = id ? document.getElementById(id) : null;
         } catch {
           // Ignore malformed fragment links and keep scanning the rest of the nav.
         }
         return { link, target };
       })
-      .filter(({ link, target }) => target && link.hash !== "#top");
+      .filter(
+        ({ link, target }) =>
+          target && (link.dataset.activeSection || link.hash !== "#top"),
+      );
 
   const updateActiveLink = () => {
     const topLink = nav.querySelector('a[href="#top"]');

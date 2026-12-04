@@ -35,7 +35,7 @@ const SITE_CONFIG = {
       "https://www.youtube.com/channel/UCbDtYZS08VvB6luAcyn08bQ/videos",
     youtubeCommunity:
       "https://www.youtube.com/channel/UCbDtYZS08VvB6luAcyn08bQ/community",
-    mobExtraToolsHub: new URL("pages/tools/codm-ign-formatter/", MOB_EXTRA_ROOT).href,
+    mobExtraToolsHub: new URL("pages/gaming/codm/ign-formatter/", MOB_EXTRA_ROOT).href,
     emailAddress: sharedContactConfig.contactEmail,
     emailComposeUrl: sharedContactConfig.mailto(
       "Inquiry / Commission Request — Vile Tempest Official",

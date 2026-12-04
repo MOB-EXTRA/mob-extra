@@ -49,6 +49,9 @@ document
 
   const { endpoint, baseOffset, label } =
     window.MOB_EXTRA_SITE_CONFIG.viewCounter;
+  const showCounterSkeleton = !document.querySelector(
+    'meta[name="mob-extra-portfolio"]',
+  );
 
   function injectCounterStyles() {
     if (document.getElementById("auto-view-counter-styles")) return;
@@ -92,7 +95,7 @@ document
       widget.innerHTML = `
         <div class="views-meta">
           <span class="views-label"></span>
-          <span class="views-number config-page-views-count">Loading...</span>
+          <span class="views-number config-page-views-count${showCounterSkeleton ? " data-counter-loading" : ""}" aria-label="Loading site views">Loading...</span>
         </div>
       `;
       widget.querySelector(".views-label").textContent = label;
@@ -126,12 +129,16 @@ document
         const totalViews = baseOffset + count;
         targets.forEach((element) => {
           element.textContent = totalViews.toLocaleString();
+          element.classList.remove("data-counter-loading");
+          element.removeAttribute("aria-label");
         });
       })
       .catch((error) => {
         console.warn("View counter fallback active:", error);
         targets.forEach((element) => {
           element.textContent = baseOffset.toLocaleString();
+          element.classList.remove("data-counter-loading");
+          element.removeAttribute("aria-label");
         });
       });
   }

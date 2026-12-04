@@ -15,4 +15,4 @@ Edit these files directly. The portfolio is plain HTML, CSS, JavaScript, and JSO
 
 The portfolio uses MOB EXTRA's shared review bootstrap and Firebase client. Keep `review-enabled=true` metadata and the shared `assets/js/review-bootstrap.js` module on owner-managed HTML pages; do not add page-specific review forms or Firebase setup.
 
-The `MOB EXTRA` link in the portfolio header returns visitors to the main site.
+The `MOB EXTRA` link in the portfolio header returns visitors to the main site. The featured Vile Tempest Official project links to the sibling `../vile-tempest-official/` portfolio and stays in the same tab.

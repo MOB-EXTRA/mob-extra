@@ -25,8 +25,8 @@
     <link rel="stylesheet" href="../../assets/css/content-pages.css" />
     <link rel="stylesheet" href="../../assets/css/tools.css" />
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css" onerror="document.documentElement.classList.add('fa-unavailable')" />
-    <link rel="stylesheet" href="../../assets/css/fontawesome-fallback.css" />
-    <script defer src="../../assets/js/fontawesome-fallback.js"></script>
+    <link rel="stylesheet" href="../../assets/font-awesome/fontawesome-fallback.css" />
+    <script defer src="../../assets/font-awesome/fontawesome-fallback.js"></script>
   </head>
   <body>
     <div data-site-header></div>
@@ -49,10 +49,19 @@
         <div
           id="directory"
           class="tool-grid tool-grid-spaced tool-directory-grid"
-          data-tool-directory
-          aria-live="polite"
+          data-static-directory="web-dev"
         >
-          <p class="content-card">Loading available tools…</p>
+          <label class="directory-search">
+            <span>Search MOB EXTRA</span>
+            <input type="search" data-global-search placeholder="Search games, guides, and tools" />
+          </label>
+          <!-- STATIC_DIRECTORY_BEGIN:web-dev -->
+          <article class="tool-card directory-card" data-directory-card data-search="px ↔ rem converter convert px and rem both ways, adjust the root font size, batch-convert stylesheet values, and create fluid clamp() rules for responsive typography, all directly in your browser.">
+            <h2>PX ↔ REM converter</h2>
+            <p>Convert PX and REM both ways, adjust the root font size, batch-convert stylesheet values, and create fluid clamp() rules for responsive typography, all directly in your browser.</p>
+            <a class="text-link" href="./px-rem-converter/">Explore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          </article>
+        <!-- STATIC_DIRECTORY_END -->
         </div>
 
         <div class="content-grid tool-directory-info">
@@ -148,7 +157,7 @@
     </main>
     <div data-site-footer></div>
     <script src="../../assets/js/site.js" defer></script>
-    <script src="../../assets/js/page-directory.js" defer></script>
+    <script src="../../assets/js/global-search.js" defer></script>
       <script src="../../assets/ads/ads.js" defer></script>
   </body>
 </html>

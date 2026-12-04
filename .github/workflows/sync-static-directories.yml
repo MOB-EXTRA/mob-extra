@@ -1,0 +1,39 @@
+name: Sync static directories
+
+"on":
+  workflow_dispatch:
+  push:
+    paths:
+      - "sitemap.xml"
+      - "pages/**/*.html"
+      - "scripts/sync-static-directories.js"
+      - ".github/workflows/sync-static-directories.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-static-directories
+  cancel-in-progress: false
+
+jobs:
+  sync-directories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generate catalog and static directory cards
+        run: node scripts/sync-static-directories.js
+      - name: Commit generated directory updates
+        run: |
+          if git diff --quiet -- assets/data/site-catalog.json pages/gaming pages/web-dev pages/programming; then
+            echo "Static directories are up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/site-catalog.json pages/gaming pages/web-dev pages/programming
+          git commit -m "Sync sitemap-driven static directories"
+          git push

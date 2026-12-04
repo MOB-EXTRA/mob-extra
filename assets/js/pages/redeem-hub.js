@@ -69,6 +69,7 @@
 
   let codes = [];
   let activeRegion = "all";
+  let isLoading = true;
 
   // ==================================================
   // 4. HTML ESCAPING
@@ -148,6 +149,7 @@
   // ==================================================
 
   function render() {
+    if (isLoading) return;
     const query = searchInput?.value.trim().toLowerCase() || "";
 
     const filteredCodes = codes.filter((item) => {
@@ -266,10 +268,14 @@
   // ==================================================
 
   listRoot.innerHTML = `
-    <div class="no-codes">
+    <p class="visually-hidden" role="status">
       Connecting to the shared code source…
+    </p>
+    <div class="data-loading-skeleton" aria-hidden="true">
+      <span></span><span></span><span></span>
     </div>
   `;
+  listRoot.setAttribute("aria-busy", "true");
 
   if (sourceLabel) {
     sourceLabel.textContent = `Checking ${config.name} shared sources…`;
@@ -286,6 +292,8 @@
 
     .then((result) => {
       codes = result.entries;
+      isLoading = false;
+      listRoot.setAttribute("aria-busy", "false");
 
       if (sourceLabel) {
         sourceLabel.textContent = `Live data · ${result.source}`;
@@ -303,6 +311,8 @@
     // ----------------------------------------------
 
     .catch((error) => {
+      isLoading = false;
+      listRoot.setAttribute("aria-busy", "false");
       console.error(`[Redeem Hub] ${config.name} failed to load:`, error);
 
       if (sourceLabel) {

@@ -17,6 +17,7 @@ This site is structured to support a future publisher review: it has direct navi
 
 ## Current implementation
 
+- Public directory cards are synchronized from `sitemap.xml` into static HTML, with client-side search as an enhancement. This improves initial link visibility but does not guarantee AdSense approval.
 - MOB EXTRA's own sponsored promotions are displayed using the managed files in `assets/ads/`. They do not load an external ad network or record views/clicks.
 - Pages load Google Tag Manager container `GTM-TZ7P5GLL`. The container's published tags are managed outside this repository, so verify its live configuration and update the privacy notice if it changes. The local `gtag()` stub alone would not load Google Analytics; the hub and legal pages now use the standard GTM bootstrap.
 - Firebase Firestore is used by review widgets on portfolio and service pages. Review the Firebase security rules, data fields, and actual collection behavior against the privacy notice before applying.

@@ -12,12 +12,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Professional commissions through MOB EXTRA: bill of quantities, CAD and SketchUp models, data-flow diagrams, programming, and web portals."
+      content="Explore engineering, drafting, software, and web development services from MOB EXTRA, with searchable categories, portfolio links, and project consultation."
     />
     <meta name="theme-color" content="#07111e" />
     <meta name="nav-section" content="more" />
     <meta name="nav-label" content="Services" />
-    <title>Professional Services & Commissions | MOB EXTRA</title>
+    <title>Services &amp; Capabilities | MOB EXTRA</title>
     <!-- Favicon / Brand Icon -->
     <link rel="icon" type="image/png" href="../../assets/img/favicon.png" />
     <link rel="apple-touch-icon" href="../../assets/img/favicon.png" />
@@ -26,177 +26,206 @@
     <link rel="stylesheet" href="../../assets/css/site.css" />
     <link rel="stylesheet" href="../../assets/css/content-pages.css" />
     <link rel="stylesheet" href="../../assets/css/portfolio.css" />
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css" onerror="document.documentElement.classList.add('fa-unavailable')" />
-    <link rel="stylesheet" href="../../assets/css/fontawesome-fallback.css" />
-    <script defer src="../../assets/js/fontawesome-fallback.js"></script>
+    <link rel="stylesheet" href="../../assets/css/services.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css" onerror="document.documentElement.classList.add('fa-unavailable')" />
+    <link rel="stylesheet" href="../../assets/font-awesome/fontawesome-fallback.css" />
+    <script defer src="../../assets/font-awesome/fontawesome-fallback.js"></script>
   </head>
   <body>
     <div data-site-header></div>
     <script src="../../assets/js/components.js" defer></script>
-    <main id="main" class="page-shell">
-      <section class="page-hero container" data-reveal>
-        <div class="breadcrumbs">
-          <a href="../../index.html">Home</a><span>/</span
-          ><span>Professional services</span>
-        </div>
-        <span class="page-kicker">TECHNICAL · ENGINEERING · DIGITAL</span>
-        <h1>Careful work for<br /><span>complex requirements.</span></h1>
-        <p>
-          Professional commissions brought together from the Vile Tempest and
-          portfolio projects. Share the scope, deliverables, and constraints to
-          discuss availability and fit.
-        </p>
-        <div class="hub-meta">
-          <span class="meta-pill">PHILIPPINES · REMOTE INQUIRIES</span
-          ><span class="meta-pill">SCOPE CONFIRMED PER PROJECT</span>
-        </div>
-      </section>
+    <main id="main" class="page-shell services-page">
       <section class="page-content container">
         <section class="service-catalog" aria-labelledby="service-catalog-title">
-          <header class="service-catalog-heading" data-reveal>
-            <span class="portfolio-meta">OUR CAPABILITIES</span>
-            <h2 id="service-catalog-title">Services &amp; Capabilities</h2>
-            <p>
-              Engineering, design, and software solutions tailored to project
-              specifications.
-            </p>
+          <header class="service-catalog-heading">
+            <div class="service-catalog-intro" data-reveal>
+              <div class="breadcrumbs">
+                <a href="../../index.html">Home</a><span>/</span
+                ><span>Professional services</span>
+              </div>
+              <span class="service-catalog-eyebrow">SERVICES &amp; CAPABILITIES</span>
+              <h1 id="service-catalog-title">Engineering, Design &amp; Software Solutions</h1>
+              <p>
+                Specialized technical solutions tailored to project specifications.
+                Share your scope and deliverables to discuss availability and fit.
+              </p>
+            </div>
+            <div class="service-catalog-tools" data-reveal data-delay="80">
+              <div class="service-catalog-actions">
+                <label class="service-search">
+                  <span class="service-search-label">Search services</span>
+                  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                  <input
+                    id="service-search"
+                    type="search"
+                    placeholder="Search"
+                    autocomplete="off"
+                    aria-controls="service-cards"
+                  />
+                </label>
+                <a class="service-consultation" href="#contact">
+                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                  Request Consultation
+                </a>
+              </div>
+              <div class="service-filter-list" role="group" aria-label="Filter services">
+                <button type="button" data-service-filter="all" aria-pressed="true">All Services</button>
+                <button type="button" data-service-filter="engineering" aria-pressed="false">Engineering</button>
+                <button type="button" data-service-filter="software" aria-pressed="false">Software</button>
+                <button type="button" data-service-filter="drafting" aria-pressed="false">Drafting &amp; Modeling</button>
+              </div>
+              <p id="service-results-status" class="service-results-status" role="status" aria-live="polite">
+                Showing all 6 services.
+              </p>
+            </div>
           </header>
-          <div class="service-cards">
-            <article class="service-tile" data-reveal>
-              <span class="portfolio-meta">CIVIL ENGINEERING · ESTIMATION</span>
+          <div class="service-cards" id="service-cards">
+            <article class="service-tile" data-service-card data-service-category="engineering" data-reveal>
+              <span class="service-category">CIVIL ENGINEERING · ESTIMATION</span>
               <span class="service-tile-icon" aria-hidden="true"
                 ><i class="fa-solid fa-ruler-combined"></i
               ></span>
-              <h3>Bill of quantities and cost estimates</h3>
+              <h2>Bill of Quantities &amp; Cost Estimation</h2>
               <p>
-                Material takeoffs, labor rate calculations, structured cost
-                estimates for residential and commercial scopes, with clearly
-                documented quantities and assumptions. Licensed review or sign-off
-                must be confirmed for the specific project and jurisdiction.
+                Material takeoffs, labor rate calculations, and structured
+                residential or commercial estimates with documented quantities
+                and assumptions. Licensing, review, and sign-off requirements
+                vary by project and jurisdiction.
               </p>
               <div class="service-tile-footer">
                 <ul class="service-tile-tags" aria-label="Capabilities">
                   <li>Quantities</li>
                   <li>Takeoffs</li>
+                  <li>Cost Analysis</li>
                   <li>Reporting</li>
                 </ul>
-                <a class="service-tile-action" href="#contact"
-                  >Discuss this service
-                  <span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-                </a>
+                <div class="service-tile-actions">
+                  <a class="service-tile-secondary" href="../portfolio/team/carl/#experience">View profile</a>
+                  <a class="service-tile-action" href="#contact">Discuss this service <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
               </div>
             </article>
-            <article class="service-tile" data-reveal data-delay="40">
-              <span class="portfolio-meta">DRAFTING · MODELING</span>
+            <article class="service-tile" data-service-card data-service-category="drafting" data-reveal data-delay="40">
+              <span class="service-category">DRAFTING · MODELING</span>
               <span class="service-tile-icon" aria-hidden="true"
                 ><i class="fa-solid fa-cube"></i
               ></span>
-              <h3>AutoCAD and SketchUp</h3>
+              <h2>AutoCAD &amp; SketchUp Modeling</h2>
               <p>
-                2D architectural plans and CAD drafting, floor plan documentation,
-                and SketchUp spatial models with material and presentation details
-                based on an agreed brief.
+                2D architectural plans, CAD drafting, floor-plan documentation,
+                and SketchUp spatial models with material, presentation, and
+                engineering details based on the agreed brief.
               </p>
               <div class="service-tile-footer">
                 <ul class="service-tile-tags" aria-label="Capabilities">
                   <li>2D Drafting</li>
                   <li>3D Visualization</li>
+                  <li>CAD Standards</li>
+                  <li>Modeling</li>
                 </ul>
-                <a class="service-tile-action" href="#contact"
-                  >Discuss this service
-                  <span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-                </a>
+                <div class="service-tile-actions">
+                  <a class="service-tile-secondary" href="../portfolio/team/carl/#experience">View profile</a>
+                  <a class="service-tile-action" href="#contact">Discuss this service <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
               </div>
             </article>
-            <article class="service-tile" data-reveal data-delay="80">
-              <span class="portfolio-meta">SOFTWARE DESIGN</span>
+            <article class="service-tile" data-service-card data-service-category="software" data-reveal data-delay="80">
+              <span class="service-category">SOFTWARE DESIGN &amp; ARCHITECTURE</span>
               <span class="service-tile-icon" aria-hidden="true"
                 ><i class="fa-solid fa-diagram-project"></i
               ></span>
-              <h3>Data-flow diagrams and flowcharts</h3>
+              <h2>Data-Flow Diagrams &amp; Process Flowcharts</h2>
               <p>
-                Context and process diagrams that describe system inputs,
-                transformations, and outputs for technical, academic, or
-                operational documentation.
+                Context and process diagrams map system inputs, transformations,
+                and outputs for technical, academic, or operational documentation.
+                Deliverables can be tailored to the intended audience.
               </p>
               <div class="service-tile-footer">
                 <ul class="service-tile-tags" aria-label="Capabilities">
                   <li>System Architecture</li>
                   <li>Workflows</li>
+                  <li>Data Mapping</li>
+                  <li>Documentation</li>
                 </ul>
-                <a class="service-tile-action" href="#contact"
-                  >Discuss this service
-                  <span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-                </a>
+                <div class="service-tile-actions">
+                  <a class="service-tile-secondary" href="../portfolio/team/marc/#work">View portfolio</a>
+                  <a class="service-tile-action" href="#contact">Discuss this service <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
               </div>
             </article>
-            <article class="service-tile" data-reveal data-delay="120">
-              <span class="portfolio-meta">PROGRAMMING · AUTOMATION</span>
+            <article class="service-tile" data-service-card data-service-category="software" data-reveal data-delay="120">
+              <span class="service-category">PROGRAMMING · AUTOMATION</span>
               <span class="service-tile-icon" aria-hidden="true"
                 ><i class="fa-solid fa-code"></i
               ></span>
-              <h3>C++ programming</h3>
+              <h2>C++ Application Development</h2>
               <p>
-                Console applications, data-structure exercises, and command-line
-                utilities designed around a defined task and validation criteria.
+                Console applications, data-structure implementations, and
+                command-line automation designed around a defined task,
+                maintainable code, and clear validation criteria.
               </p>
               <div class="service-tile-footer">
                 <ul class="service-tile-tags" aria-label="Capabilities">
-                  <li>Command Line</li>
+                  <li>C++ Development</li>
                   <li>Data Structures</li>
-                  <li>Validation</li>
+                  <li>CLI Utilities</li>
+                  <li>Algorithms</li>
                 </ul>
-                <a class="service-tile-action" href="#contact"
-                  >Discuss this service
-                  <span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-                </a>
+                <div class="service-tile-actions">
+                  <a class="service-tile-secondary" href="../portfolio/team/marc/#work">View portfolio</a>
+                  <a class="service-tile-action" href="#contact">Discuss this service <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
               </div>
             </article>
-            <article class="service-tile" data-reveal data-delay="160">
-              <span class="portfolio-meta">WEB DEVELOPMENT</span>
+            <article class="service-tile" data-service-card data-service-category="software" data-reveal data-delay="160">
+              <span class="service-category">WEB DEVELOPMENT · PORTALS</span>
               <span class="service-tile-icon" aria-hidden="true"
                 ><i class="fa-solid fa-globe"></i
               ></span>
-              <h3>Web utilities and portals</h3>
+              <h2>Web Utilities &amp; Client Portals</h2>
               <p>
-                Responsive static sites and client-side tools, with integrations
-                and data flows scoped to the project requirements.
+                Responsive web applications, client-side estimating tools,
+                specialized portals, and automated data flows tailored to
+                project requirements and performance needs.
               </p>
               <div class="service-tile-footer">
                 <ul class="service-tile-tags" aria-label="Capabilities">
-                  <li>Responsive Sites</li>
-                  <li>Client-side Tools</li>
+                  <li>Responsive Web</li>
+                  <li>Client Portals</li>
+                  <li>Interactive Tools</li>
                   <li>Integrations</li>
                 </ul>
-                <a class="service-tile-action" href="#contact"
-                  >Discuss this service
-                  <span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-                </a>
+                <div class="service-tile-actions">
+                  <a class="service-tile-secondary" href="../portfolio/team/marc/#work">View portfolio</a>
+                  <a class="service-tile-action" href="#contact">Discuss this service <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
               </div>
             </article>
-            <article class="service-tile" data-reveal data-delay="200">
-              <span class="portfolio-meta">WORKFLOW · DOCUMENTATION</span>
+            <article class="service-tile" data-service-card data-service-category="software" data-reveal data-delay="200">
+              <span class="service-category">WORKFLOW · TECHNICAL DOCUMENTATION</span>
               <span class="service-tile-icon" aria-hidden="true"
                 ><i class="fa-solid fa-gears"></i
               ></span>
-              <h3>Purpose-built technical tools</h3>
+              <h2>Purpose-Built Technical Tools</h2>
               <p>
-                Small utilities, structured templates, and technical deliverables
-                that reduce repetitive work or make a process easier to follow.
+                Custom utilities, structured engineering templates, and
+                technical documentation that reduce repetitive work and make
+                workflows easier to understand and follow.
               </p>
               <div class="service-tile-footer">
                 <ul class="service-tile-tags" aria-label="Capabilities">
-                  <li>Utilities</li>
-                  <li>Templates</li>
-                  <li>Documentation</li>
+                  <li>Custom Utilities</li>
+                  <li>Engineering Templates</li>
+                  <li>Workflow Automation</li>
                 </ul>
-                <a class="service-tile-action" href="#contact"
-                  >Discuss this service
-                  <span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-                </a>
+                <div class="service-tile-actions">
+                  <a class="service-tile-secondary" href="../portfolio/team/marc/#work">View portfolio</a>
+                  <a class="service-tile-action" href="#contact">Discuss this service <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
               </div>
             </article>
           </div>
+          <p class="service-empty-state" data-service-empty hidden>No services match these filters. Try another category or search term.</p>
         </section>
         <section
           class="service-projects"
@@ -207,77 +236,151 @@
             <span class="portfolio-meta">SELECTED WORK &amp; PROFILES</span>
             <h2 id="service-projects-title">Selected project examples</h2>
             <p>
-              Explore work from our digital and engineering portfolios.
+              Explore digital projects and civil engineering work across our
+              team portfolios. Review technical builds, project records, and
+              professional credentials.
             </p>
+            <a class="service-projects-all" href="../portfolio/">
+              View all portfolios
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
           </div>
           <div class="service-project-links">
-            <a class="service-project-link" href="../portfolio/team/marc/#work">
+            <a
+              class="service-project-link"
+              href="../portfolio/team/marc/#work"
+              aria-label="Explore Marc Johnford's portfolio"
+            >
               <span class="service-project-link-head">
-                <span class="portfolio-meta">DIGITAL PORTFOLIO</span>
+                <span class="service-project-type">Digital portfolio</span>
                 <span class="service-project-icon" aria-hidden="true"
                   ><i class="fa-solid fa-layer-group"></i
                 ></span>
               </span>
-              <h3>Marc Johnford</h3>
-              <p>
-                Browse selected web projects, browser tools, game hubs, and
-                digital resources.
-              </p>
-              <span class="service-project-action">
-                Explore portfolio
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              <h3 class="service-project-title">Marc Johnford</h3>
+              <span class="service-project-role"
+                >Web projects &amp; technical tools</span
+              >
+              <span class="service-project-description">
+                Browse selected websites, browser utilities, gaming hubs, and
+                technical resources built to make useful ideas work in practice.
+              </span>
+              <ul class="service-project-tags" aria-label="Areas of work">
+                <li>Web Projects</li>
+                <li>Browser Tools</li>
+                <li>Game Hubs</li>
+                <li>Technical Design</li>
+              </ul>
+              <span class="service-project-footer">
+                <span class="service-project-action">
+                  Explore portfolio
+                  <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </span>
+                <span class="service-project-meta">
+                  <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+                  Creator of MOB EXTRA
+                </span>
               </span>
             </a>
             <a
               class="service-project-link"
               href="../portfolio/team/carl/#experience"
+              aria-label="View Carl Vincent Cagatin's engineering profile"
             >
               <span class="service-project-link-head">
-                <span class="portfolio-meta">CIVIL ENGINEERING</span>
+                <span class="service-project-type">Civil engineering</span>
                 <span class="service-project-icon" aria-hidden="true"
                   ><i class="fa-solid fa-compass-drafting"></i
                 ></span>
               </span>
-              <h3>Carl Vincent Cagatin</h3>
-              <p>
-                Review engineering experience, project records, and service
-                capabilities.
-              </p>
-              <span class="service-project-action">
-                View profile
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              <h3 class="service-project-title">Carl Vincent Cagatin</h3>
+              <span class="service-project-role"
+                >Licensed Civil Engineer</span
+              >
+              <span class="service-project-description">
+                Review experience across construction operations, site
+                coordination, technical estimation, and project execution.
+              </span>
+              <ul class="service-project-tags" aria-label="Areas of work">
+                <li>Cost Estimation</li>
+                <li>Site Coordination</li>
+                <li>Technical Records</li>
+                <li>Civil Works</li>
+              </ul>
+              <span class="service-project-footer">
+                <span class="service-project-action">
+                  View profile
+                  <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </span>
+                <span class="service-project-meta">
+                  <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                  Professional credentials
+                </span>
               </span>
             </a>
           </div>
         </section>
         <section
           id="contact"
-          class="content-card"
-          style="margin-top: 16px"
+          class="service-contact-panel"
+          aria-labelledby="service-contact-title"
           data-reveal
         >
-          <h2>Discuss a commission</h2>
-          <p>
-            Include the project objective, expected output, timeline, available
-            reference files, and any applicable standards or software
-            constraints. A response can confirm whether the request fits the
-            available service scope.
-          </p>
-          <a
-            class="button button-primary"
-            href="../contact.html"
-            >Send an inquiry <span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span></a
-          >
-          <p style="margin-bottom: 0">
-            Email:
-            <a data-site-email-link href="#"><span data-site-email></span></a>
-          </p>
+          <div class="service-contact-copy">
+            <span class="service-contact-eyebrow">PROJECT INQUIRIES</span>
+            <h2 id="service-contact-title">Discuss a commission</h2>
+            <p>
+              Share the project objective, expected deliverables, timeline, and
+              any reference files or technical requirements. We can confirm
+              whether the request fits the available service scope.
+            </p>
+          </div>
+          <div class="service-contact-action">
+            <span class="service-contact-action-label">Ready to get started?</span>
+            <a class="button button-primary" href="../contact.html">
+              Send an inquiry
+              <span>
+                <i
+                  class="fa-solid fa-arrow-up-right-from-square"
+                  aria-hidden="true"
+                ></i>
+              </span>
+            </a>
+            <div class="service-contact-email">
+              <span class="service-contact-email-icon" aria-hidden="true">
+                <i class="fa-solid fa-envelope"></i>
+              </span>
+              <div>
+                <span class="service-contact-email-label">Email</span>
+                <a data-site-email-link href="#">
+                  <span data-site-email></span>
+                </a>
+              </div>
+              <button
+                id="copy-contact-email"
+                class="service-contact-copy-button"
+                type="button"
+                aria-label="Copy MOB EXTRA email address"
+              >
+                <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+            <p
+              id="contact-copy-status"
+              class="service-contact-copy-status"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
         </section>
       </section>
     </main>
     <div data-site-footer></div>
     <script src="../../assets/js/site-config.js"></script>
     <script src="../../assets/js/site.js" defer></script>
-      <script src="../../assets/ads/ads.js" defer></script>
+    <script src="../../assets/js/contact.js" defer></script>
+    <script src="../../assets/js/pages/services.js" defer></script>
+    <script src="../../assets/ads/ads.js" defer></script>
   </body>
 </html>

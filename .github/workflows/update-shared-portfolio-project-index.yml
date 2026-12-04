@@ -1,6 +1,6 @@
 name: Update shared portfolio project index
 
-on:
+"on":
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:

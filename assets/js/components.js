@@ -21,8 +21,8 @@
       <button class="menu-toggle" id="site-nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation"><span></span><span></span></button>
       <nav class="main-nav" id="site-nav" aria-label="Main navigation">
         <a class="${currentPath === `${sitePrefix}/index.html` || currentPath === `${sitePrefix}/` ? "active" : ""}" href="${path("index.html")}">Home</a>
-        <div class="nav-group" data-nav-group="hubs"><a class="${currentPath.includes("/pages/hubs/") ? "active" : ""}" href="${path("pages/hubs/index.html")}">Hubs <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/hubs/index.html")}">All game hubs</a></div></div>
-        <div class="nav-group" data-nav-group="tools"><a class="${currentPath.includes("/pages/tools/") ? "active" : ""}" href="${path("pages/tools/index.html")}">Tools <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/tools/index.html")}">All tools</a></div></div>
+        <div class="nav-group" data-nav-group="hubs"><a class="${currentPath.includes("/pages/gaming/") ? "active" : ""}" href="${path("pages/gaming/")}">Hubs <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/gaming/")}">All game hubs</a></div></div>
+        <div class="nav-group" data-nav-group="tools"><a class="${currentPath.includes("/pages/web-dev/") ? "active" : ""}" href="${path("pages/web-dev/")}">Tools <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/web-dev/")}">All tools</a></div></div>
         <div class="nav-group" data-nav-group="more"><a href="${path("pages/portfolio/index.html")}">More <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/portfolio/index.html")}">Portfolios</a><a href="${path("pages/about.html")}">About MOB EXTRA</a></div></div>
         <a class="${currentPath.includes("/pages/services/") ? "active" : ""}" href="${path("pages/services/index.html")}">Services</a>
         <a class="${currentPath.includes("/pages/store/") ? "active" : ""}" href="${path("pages/store/index.html")}">Store</a>
@@ -44,7 +44,7 @@
   const footer = `
     <footer class="site-footer"><div class="container footer-main">
       <div class="footer-brand"><a class="brand" href="${path("index.html")}"><img src="${path("assets/img/mob-extra.png")}" alt="" width="38" height="38"><span>MOB<span class="brand-accent">EXTRA</span><small>USEFUL EXTRAS</small></span></a><p>Independent tools, game hubs, and digital resources.<br>Made with curiosity and care.</p></div>
-      <div class="footer-col"><span>EXPLORE</span><a href="${path("pages/hubs/codm/codm-redeem-codes-hub.html")}">CODM redeem codes</a><a href="${path("pages/hubs/codm/codm-ptb-download.html")}">CODM test builds</a><a href="${path("pages/hubs/mlbb/mlbb-redeem-codes-hub.html")}">MLBB redeem codes</a><a href="${path("pages/tools/index.html")}">Tools &amp; utilities</a><a href="${path("pages/store/index.html")}">Store preview</a></div>
+      <div class="footer-col"><span>EXPLORE</span><a href="${path("pages/gaming/codm/redeem-codes/")}">CODM redeem codes</a><a href="${path("pages/gaming/codm/ptb-hub/")}">CODM test builds</a><a href="${path("pages/gaming/mlbb/redeem-codes/")}">MLBB redeem codes</a><a href="${path("pages/web-dev/")}">Tools &amp; utilities</a><a href="${path("pages/store/index.html")}">Store preview</a></div>
       <div class="footer-col"><span>PEOPLE &amp; SERVICES</span><a href="${path("pages/portfolio/index.html")}">Portfolios</a><a href="${path("pages/portfolio/team/marc/")}">Marc Johnford</a><a href="${path("pages/portfolio/team/carl/")}">Carl Vincent</a><a href="${path("pages/services/index.html")}">Professional services</a></div>
       <div class="footer-col"><span>ABOUT &amp; LEGAL</span><a href="${path("pages/about.html")}">About MOB EXTRA</a><a href="${path("pages/editorial.html")}">Editorial policy</a><a href="${path("pages/contact.html")}">Contact</a><a href="${path("pages/privacy.html")}">Privacy policy</a><a href="${path("pages/terms.html")}">Terms of use</a></div>
     </div><div class="container footer-bottom"><span>© <span data-year>2026</span> MOB EXTRA</span><span>Tools, hubs, and more for mobile and desktop.</span><a href="#main">Back to top <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a></div></footer>`;
@@ -160,7 +160,7 @@
   const isFreshCatalogCache = (cached) =>
     cached && Date.now() - cached.savedAt < catalogCacheTtl;
 
-  const loadCatalog = async () => {
+  const loadSitemapCatalog = async () => {
     const cached = readCatalogCache();
     let response;
     try {
@@ -247,14 +247,58 @@
     return catalog;
   };
 
+  const loadGeneratedCatalog = async () => {
+    const response = await fetch(path("assets/data/site-catalog.json"), {
+      cache: "no-cache",
+    });
+    if (!response.ok) {
+      throw new Error(
+        `Generated site catalog unavailable (HTTP ${response.status}).`,
+      );
+    }
+    const generated = await response.json();
+    if (generated.version !== 1 || !Array.isArray(generated.pages)) {
+      throw new Error("Generated site catalog has an unsupported format.");
+    }
+    return generated.pages.map((page) => {
+      if (
+        typeof page.url !== "string" ||
+        typeof page.section !== "string" ||
+        typeof page.label !== "string"
+      ) {
+        throw new Error("Generated site catalog contains an invalid page.");
+      }
+      const url = new URL(page.url, siteRoot).href;
+      return {
+        ...page,
+        url,
+        image: page.image ? new URL(page.image, url).href : "",
+        imageWebp: page.imageWebp ? new URL(page.imageWebp, url).href : "",
+        logo: page.logo ? new URL(page.logo, url).href : "",
+      };
+    });
+  };
+
+  const loadCatalog = async () => {
+    try {
+      return await loadGeneratedCatalog();
+    } catch (error) {
+      console.warn(
+        "The generated site catalog could not be loaded; falling back to sitemap discovery.",
+        error,
+      );
+      return loadSitemapCatalog();
+    }
+  };
+
   window.siteCatalogReady = loadCatalog()
     .then((catalog) => {
       for (const section of ["hubs", "tools", "more"]) {
         const group = document.querySelector(`[data-nav-group="${section}"] .nav-menu`);
         if (!group) continue;
         const selected = catalog.filter((page) => page.section === section);
-        if (section === "tools") group.innerHTML = `<a href="${path("pages/tools/index.html")}">All tools</a>`;
-        else if (section === "hubs") group.innerHTML = `<a href="${path("pages/hubs/index.html")}">All game hubs</a>`;
+        if (section === "tools") group.innerHTML = `<a href="${path("pages/web-dev/")}">All tools</a>`;
+        else if (section === "hubs") group.innerHTML = `<a href="${path("pages/gaming/")}">All game hubs</a>`;
         else group.replaceChildren();
         const navigationPages = section === "more"
           ? selected.filter(isPortfolioNavigationPage)
@@ -279,7 +323,7 @@
 
   function renderTicker(catalog) {
     const track = document.querySelector("[data-ticker-track]");
-    if (!track) return;
+    if (!track || track.dataset.static === "true") return;
     const destinations = catalog.filter((page) => {
       if (!["hubs", "tools", "more"].includes(page.section)) return false;
       if (page.section !== "more") return true;

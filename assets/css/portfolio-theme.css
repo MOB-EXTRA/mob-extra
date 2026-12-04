@@ -388,6 +388,35 @@ html[data-theme="light"][data-portfolio-theme="marc"] .site-footer {
   background: var(--panel);
 }
 
+html[data-theme="light"][data-portfolio-theme="marc"] .services-section .service-directory {
+  background: linear-gradient(145deg, var(--panel2), var(--panel));
+  color: var(--ink);
+}
+
+html[data-theme="light"][data-portfolio-theme="marc"] .services-section .service-directory:hover {
+  background: linear-gradient(145deg, var(--panel), var(--panel2));
+}
+
+html[data-theme="light"][data-portfolio-theme="marc"] .service-directory h3 {
+  color: var(--ink);
+}
+
+html[data-theme="light"][data-portfolio-theme="marc"] .service-directory > p {
+  color: var(--muted);
+}
+
+html[data-theme="light"][data-portfolio-theme="marc"] .service-directory > a,
+html[data-theme="light"][data-portfolio-theme="marc"] .service-directory-label {
+  color: var(--lime);
+}
+
+html[data-theme="light"][data-portfolio-theme="marc"] .service-directory .service-icon {
+  border-color: var(--lime-border);
+  background: var(--lime-soft);
+  color: var(--lime);
+  box-shadow: none;
+}
+
 html[data-theme="light"][data-portfolio-theme="vile"] .contact-footer-bar {
   border-color: var(--line);
   background: var(--panel2);

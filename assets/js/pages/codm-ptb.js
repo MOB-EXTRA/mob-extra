@@ -44,6 +44,7 @@
   }
 
   function render(data, repository) {
+    root.setAttribute('aria-busy', 'false');
     root.replaceChildren();
     root.append(element('span', 'small-label', `TEST BUILD STATUS · REPOSITORY ${repository}`));
 
@@ -355,6 +356,7 @@
     .then(({ data, repository }) => render(data, repository))
     .catch(error => {
       console.error('Unable to render the test build hub:', error);
+      root.setAttribute('aria-busy', 'false');
       root.replaceChildren(
         element('span', 'small-label', 'LIVE TEST BUILD STATUS'),
         element('h2', '', 'Status unavailable'),

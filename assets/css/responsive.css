@@ -16,6 +16,14 @@
     gap: 11px;
   }
 
+  .directory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-gaming-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .card-body {
     padding: 17px;
   }
@@ -193,6 +201,14 @@
 
   .hub-grid,
   .tool-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .directory-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-gaming-grid {
     grid-template-columns: 1fr;
   }
 
