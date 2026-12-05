@@ -34,6 +34,10 @@ html[data-theme="light"] .main-nav {
   color: #405366;
 }
 
+html[data-theme="light"] .text-link {
+  color: #405569;
+}
+
 html[data-theme="light"] .site-header {
   background: rgba(248, 251, 253, 0.9);
   box-shadow: 0 4px 20px rgba(30, 55, 75, 0.04);
