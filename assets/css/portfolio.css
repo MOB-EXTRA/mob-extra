@@ -41,6 +41,9 @@
   flex: 0 0 auto;
   white-space: nowrap;
 }
+.portfolio-directory-details {
+  padding-block: 28px 44px;
+}
 .portfolio-tile {
   border: 1px solid var(--line);
   border-radius: 12px;

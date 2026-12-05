@@ -57,7 +57,32 @@
 .side-card,
 .info-card,
 .steps-card {
+  background: linear-gradient(150deg, #172230, #121a25);
+  border: 1px solid var(--line);
   padding: 25px;
+}
+.content-card h2,
+.side-card h2,
+.info-card h2,
+.steps-card h2 {
+  margin: 0 0 12px;
+  font: 650 21px var(--display);
+  letter-spacing: -0.03em;
+}
+.content-card p,
+.side-card p,
+.info-card p,
+.steps-card p {
+  color: #a7b3be;
+  font-size: 13px;
+  line-height: 1.85;
+}
+.content-card li,
+.steps-card li {
+  margin: 7px 0;
+  color: #a7b3be;
+  font-size: 13px;
+  line-height: 1.8;
 }
 .content-card+.content-card {
   margin-top: 16px;
@@ -83,7 +108,7 @@
   position: sticky;
   top: 100px;
 }
-.side-card a {
+.side-card > a {
   display: flex;
   justify-content: space-between;
   padding: 10px 0;
@@ -91,8 +116,15 @@
   font-size: 12px;
   color: #c1cbd2;
 }
-.side-card a span {
+.side-card > a span {
   color: var(--lime);
+}
+.content-card p a,
+.content-card li a,
+.side-card p a {
+  color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .page-hero-compact {
   padding-bottom: 32px;

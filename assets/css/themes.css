@@ -81,8 +81,7 @@ html[data-theme="light"] .feature-copy > p,
 html[data-theme="light"] .feature-list p,
 html[data-theme="light"] .resource-row p,
 html[data-theme="light"] .page-hero p,
-html[data-theme="light"] .tool-card p,
-html[data-theme="light"] .tool-directory-info .tool-card li {
+html[data-theme="light"] .tool-card p {
   color: var(--muted);
 }
 
@@ -227,7 +226,8 @@ html[data-theme="light"] .callout {
   color: #455b6d;
 }
 
-html[data-theme="light"] .side-card a,
+html[data-theme="light"] .side-card > a,
+html[data-theme="light"] .side-card p,
 html[data-theme="light"] .content-card p,
 html[data-theme="light"] .content-card li,
 html[data-theme="light"] .steps-card p,

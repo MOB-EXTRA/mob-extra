@@ -1,35 +1,8 @@
-.content-card,
-.side-card,
-.info-card,
-.code-card,
-.steps-card {
+.code-card {
   background: linear-gradient(150deg, #172230, #121a25);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 25px;
-}
-.content-card h2,
-.side-card h2,
-.info-card h2,
-.steps-card h2 {
-  font: 650 21px var(--display);
-  letter-spacing: -0.03em;
-  margin: 0 0 12px;
-}
-.content-card p,
-.side-card p,
-.info-card p,
-.steps-card p {
-  color: #a7b3be;
-  font-size: 13px;
-  line-height: 1.85;
-}
-.content-card li,
-.steps-card li {
-  color: #a7b3be;
-  font-size: 13px;
-  line-height: 1.8;
-  margin: 7px 0;
 }
 .hub-meta {
   display: flex;

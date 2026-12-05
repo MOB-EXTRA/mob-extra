@@ -150,7 +150,7 @@
 
   function toDocument(page) {
     if (!page || typeof page.url !== "string") return null;
-    const url = new URL(page.url, window.location.href);
+    const url = new URL(page.url, window.siteBase || window.location.href);
     const label =
       page.homeCardTitle ||
       page.directoryTitle ||
@@ -158,6 +158,7 @@
       page.title ||
       "MOB EXTRA resource";
     const description = String(page.description || "").trim();
+    const content = String(page.content || "").trim();
     const category = String(
       page.directoryCategory || page.parentFolder || page.section || "",
     )
@@ -184,6 +185,7 @@
         page.directoryCategory,
         page.parentFolder,
         page.section,
+        content,
         url.pathname,
       ].join(" "),
     );
@@ -194,13 +196,18 @@
       title: label,
       description,
       category,
+      section: String(page.section || ""),
       categoryPath,
+      type: String(page.searchCategory || "Other pages"),
       titleText: normalize(label),
       alternateTitles,
       descriptionText,
+      content,
+      contentText: normalize(content),
       searchable,
       words: new Set(searchable.split(" ")),
       titleWords: new Set(normalize(label).split(" ")),
+      contentWords: new Set(normalize(content).split(" ")),
     };
   }
 
@@ -215,6 +222,8 @@
           label: heading.textContent.trim(),
           description: card.querySelector("p")?.textContent.trim() || "",
           directoryCategory: directory?.dataset.staticDirectory || "",
+          section:
+            directory?.dataset.globalSearchScope === "tools" ? "tools" : "",
           url: link.href,
         });
         return document ? [document] : [];
@@ -223,6 +232,8 @@
   }
 
   function searchScopeFor(directory) {
+    if (directory?.dataset.globalSearchScope === "tools") return "tools";
+
     const categoryPath = String(directory?.dataset.staticDirectory || "")
       .split("/")
       .filter(Boolean)
@@ -262,30 +273,58 @@
     return null;
   }
 
+  async function loadFullTextIndex() {
+    const response = await fetch(
+      new URL("assets/data/search-index.json", window.siteBase),
+      { cache: "no-cache" },
+    );
+    if (!response.ok) {
+      throw new Error(
+        `Full-text search index unavailable (HTTP ${response.status}).`,
+      );
+    }
+    const generated = await response.json();
+    if (generated.version !== 1 || !Array.isArray(generated.pages)) {
+      throw new Error("The full-text search index has an unsupported format.");
+    }
+    return generated.pages;
+  }
+
   const localIndex = localDocuments();
   const catalogPromise = window.siteCatalogReady;
-  const indexReady = Promise.resolve(
+  const catalogReady = Promise.resolve(
     catalogPromise && typeof catalogPromise.then === "function"
       ? catalogPromise
       : [],
-  )
-    .then((pages) => {
+  ).catch((error) => {
+    console.error("The shared site catalog could not be loaded.", error);
+    return [];
+  });
+  const fullTextReady = loadFullTextIndex()
+    .then((pages) => ({ pages, available: pages.length > 0 }))
+    .catch((error) => {
+      console.error("The full-text site search index could not be loaded.", error);
+      return { pages: [], available: false };
+    });
+  const indexReady = Promise.all([catalogReady, fullTextReady]).then(
+    ([pages, fullTextIndex]) => {
       if (!Array.isArray(pages)) {
         throw new Error("The shared site catalog is not a page list.");
       }
       const documents = new Map();
-      [...pages, ...localIndex].forEach((page) => {
+      [...fullTextIndex.pages, ...pages, ...localIndex].forEach((page) => {
         const document = toDocument(page);
         if (document && !documents.has(document.key)) {
           documents.set(document.key, document);
         }
       });
-      return [...documents.values()];
-    })
-    .catch((error) => {
-      console.error("The global search index could not be loaded.", error);
-      return localIndex;
-    });
+      return {
+        documents: [...documents.values()],
+        fullTextAvailable: fullTextIndex.available,
+      };
+    },
+  );
+  const documentsReady = indexReady.then((index) => index.documents);
 
   function rankDocuments(index, query) {
     const normalized = normalize(query);
@@ -300,12 +339,14 @@
         const phraseFields = [
           ...titleFields,
           document.descriptionText,
+          document.contentText,
         ];
         const exactTitleMatch = titleFields.some((field) =>
           field.includes(normalized),
         );
         const exactDescriptionMatch =
           document.descriptionText.includes(normalized);
+        const exactContentMatch = document.contentText.includes(normalized);
         const synonymMatches = variants
           .filter(
             (variant) =>
@@ -321,12 +362,14 @@
         else if (document.titleText.includes(normalized)) score += 14;
         if (document.alternateTitles.includes(normalized)) score += 11;
         if (exactDescriptionMatch) score += 7;
+        else if (exactContentMatch) score += 4;
         else if (document.searchable.includes(normalized)) score += 2;
 
         synonymMatches.forEach((variant) => {
           if (document.titleText.includes(variant)) score += 8;
           else if (document.alternateTitles.includes(variant)) score += 6;
           else if (document.descriptionText.includes(variant)) score += 4;
+          else if (document.contentText.includes(variant)) score += 2;
         });
 
         queryTokens.forEach((token) => {
@@ -338,6 +381,9 @@
             matchedTokens += 1;
           } else if (document.descriptionText.split(" ").includes(token)) {
             score += 1.5;
+            matchedTokens += 1;
+          } else if (document.contentWords.has(token)) {
+            score += 1;
             matchedTokens += 1;
           } else if (document.words.has(token)) {
             score += 0.5;
@@ -372,6 +418,7 @@
           matchedTokens < queryTokens.length &&
           !exactTitleMatch &&
           !exactDescriptionMatch &&
+          !exactContentMatch &&
           !synonymMatches.length
         ) {
           score = 0;
@@ -388,18 +435,46 @@
       .map((result) => result.document);
   }
 
+  function excerptFor(document, query) {
+    const source = document.content || document.description;
+    if (!source) return document.description;
+    if (normalize(document.description).includes(normalize(query))) {
+      return document.description;
+    }
+    const sourceLower = source.toLocaleLowerCase();
+    const matchPosition = tokens(query)
+      .map((token) => sourceLower.indexOf(token))
+      .filter((position) => position >= 0)
+      .sort((left, right) => left - right)[0];
+    let start = Math.max(0, (matchPosition ?? 0) - 70);
+    if (start > 0) {
+      const boundary = source.lastIndexOf(" ", start);
+      if (boundary >= 0) start = boundary + 1;
+    }
+    let end = Math.min(source.length, start + 230);
+    if (end < source.length) {
+      const boundary = source.lastIndexOf(" ", end);
+      if (boundary > (matchPosition ?? 0)) end = boundary;
+    }
+    return `${start > 0 ? "… " : ""}${source.slice(start, end).trim()}${end < source.length ? " …" : ""}`;
+  }
+
   function search(query, limit = 8, scopePath = null) {
-    const maxResults = Math.max(1, Math.min(Number(limit) || 8, 20));
-    return indexReady.then((index) => {
+    const maxResults = Math.max(1, Math.min(Number(limit) || 8, 100));
+    return indexReady.then(({ documents }) => {
       const scopedIndex = scopePath
-        ? index.filter((document) => document.pathname.startsWith(scopePath))
-        : index;
+        ? scopePath === "tools"
+          ? documents.filter((document) => document.section === "tools")
+          : documents.filter((document) => document.pathname.startsWith(scopePath))
+        : documents;
       return rankDocuments(scopedIndex, query)
         .slice(0, maxResults)
         .map((document) => ({
           title: document.title,
           description: document.description,
+          excerpt: excerptFor(document, query),
           category: document.category,
+          type: document.type,
           url: document.url,
         }));
     });
@@ -407,7 +482,11 @@
 
   window.MobExtraSearch = Object.freeze({
     dictionary: Object.freeze(synonymGroups.map((group) => Object.freeze(group))),
-    ready: indexReady,
+    ready: documentsReady,
+    indexStatus: indexReady.then(({ documents, fullTextAvailable }) => ({
+      pageCount: documents.length,
+      fullTextAvailable,
+    })),
     search,
   });
 

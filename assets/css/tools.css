@@ -23,6 +23,9 @@
 .tool-directory-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
 }
+.tool-directory-grid[data-static-directory="tools"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .directory-search {
   grid-column: 1 / -1;
   display: grid;
@@ -53,6 +56,21 @@
 }
 .tool-directory-grid .directory-card h2 {
   margin-top: 0;
+}
+.directory-category {
+  align-self: flex-start;
+  margin-bottom: 10px;
+  color: var(--lime);
+  font: 600 9px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+}
+.tool-directory-note {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tool-directory-note a {
+  color: var(--lime);
 }
 .tool-directory-grid .directory-card[hidden],
 .tool-directory-grid .directory-no-results[hidden] {
@@ -89,20 +107,15 @@
 .tool-directory-info {
   margin-top: 20px;
 }
-.tool-directory-info .tool-card p {
-  line-height: 1.8;
-}
-.tool-directory-info .tool-card ul {
+.tool-directory-info .content-card ul {
   padding-left: 20px;
-}
-.tool-directory-info .tool-card li {
-  color: #a0adb8;
-  font-size: 12px;
-  line-height: 1.8;
-  margin: 7px 0;
 }
 @media (max-width: 700px) {
   .tool-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tool-directory-grid[data-static-directory="tools"] {
     grid-template-columns: 1fr;
   }
 }

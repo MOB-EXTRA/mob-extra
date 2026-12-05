@@ -8,6 +8,11 @@
   const portfolioRoot = new URL("pages/portfolio/", siteRoot);
   const portfolioIndexUrl = new URL("index.html", portfolioRoot).href;
   const portfolioIndexPath = new URL(portfolioIndexUrl).pathname;
+  const isToolsPage =
+    currentPath.includes("/pages/tools/") ||
+    currentPath.includes("/pages/web-dev/") ||
+    currentPath.includes("/pages/programming/") ||
+    document.querySelector('meta[name="nav-section"]')?.content === "tools";
   const isPortfolioIndex = (pathname) => pathname === portfolioRoot.pathname || pathname === portfolioIndexPath;
   const isPortfolioNavigationPage = (page) => {
     const pathname = new URL(page.url).pathname;
@@ -18,12 +23,14 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header"><div class="container nav-wrap">
       <a class="brand" href="${path("index.html")}"><img src="${path("assets/img/mob-extra.png")}" alt="" width="38" height="38"><span>MOB<span class="brand-accent">EXTRA</span><small>USEFUL EXTRAS</small></span></a>
+      <a class="nav-search-compact" href="${path("pages/search/")}" aria-label="Search all pages"${currentPath.includes("/pages/search/") ? ' aria-current="page"' : ""}><span class="nav-search-icon" aria-hidden="true"></span><span>Search</span></a>
       <button class="menu-toggle" id="site-nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation"><span></span><span></span></button>
       <nav class="main-nav" id="site-nav" aria-label="Main navigation">
         <a class="${currentPath === `${sitePrefix}/index.html` || currentPath === `${sitePrefix}/` ? "active" : ""}" href="${path("index.html")}">Home</a>
-        <div class="nav-group" data-nav-group="hubs"><a class="${currentPath.includes("/pages/gaming/") ? "active" : ""}" href="${path("pages/gaming/")}">Hubs <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/gaming/")}">All game hubs</a></div></div>
-        <div class="nav-group" data-nav-group="tools"><a class="${currentPath.includes("/pages/web-dev/") ? "active" : ""}" href="${path("pages/web-dev/")}">Tools <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/web-dev/")}">All tools</a></div></div>
-        <div class="nav-group" data-nav-group="more"><a href="${path("pages/portfolio/index.html")}">More <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/portfolio/index.html")}">Portfolios</a><a href="${path("pages/about.html")}">About MOB EXTRA</a></div></div>
+        <div class="nav-group" data-nav-group="hubs"><a class="${currentPath.includes("/pages/gaming/") ? "active" : ""}" href="${path("pages/gaming/")}" aria-expanded="false">Hubs <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/gaming/")}">All game hubs</a></div></div>
+        <div class="nav-group" data-nav-group="tools"><a class="${isToolsPage ? "active" : ""}" href="${path("pages/tools/")}" aria-expanded="false">Tools <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/tools/")}">All tools</a></div></div>
+        <div class="nav-group" data-nav-group="more"><a href="${path("pages/portfolio/index.html")}" aria-expanded="false">More <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/portfolio/index.html")}">Portfolios</a><a href="${path("pages/about.html")}">About MOB EXTRA</a></div></div>
+        <a class="${currentPath.includes("/pages/search/") ? "active" : ""}" href="${path("pages/search/")}"${currentPath.includes("/pages/search/") ? ' aria-current="page"' : ""}>Search</a>
         <a class="${currentPath.includes("/pages/services/") ? "active" : ""}" href="${path("pages/services/index.html")}">Services</a>
         <a class="${currentPath.includes("/pages/store/") ? "active" : ""}" href="${path("pages/store/index.html")}">Store</a>
         <div class="theme-control">
@@ -44,7 +51,7 @@
   const footer = `
     <footer class="site-footer"><div class="container footer-main">
       <div class="footer-brand"><a class="brand" href="${path("index.html")}"><img src="${path("assets/img/mob-extra.png")}" alt="" width="38" height="38"><span>MOB<span class="brand-accent">EXTRA</span><small>USEFUL EXTRAS</small></span></a><p>Independent tools, game hubs, and digital resources.<br>Made with curiosity and care.</p></div>
-      <div class="footer-col"><span>EXPLORE</span><a href="${path("pages/gaming/codm/redeem-codes/")}">CODM redeem codes</a><a href="${path("pages/gaming/codm/ptb-hub/")}">CODM test builds</a><a href="${path("pages/gaming/mlbb/redeem-codes/")}">MLBB redeem codes</a><a href="${path("pages/web-dev/")}">Tools &amp; utilities</a><a href="${path("pages/store/index.html")}">Store preview</a></div>
+      <div class="footer-col"><span>EXPLORE</span><a href="${path("pages/gaming/codm/redeem-codes/")}">CODM redeem codes</a><a href="${path("pages/gaming/codm/ptb-hub/")}">CODM test builds</a><a href="${path("pages/gaming/mlbb/redeem-codes/")}">MLBB redeem codes</a><a href="${path("pages/tools/")}">All tools &amp; utilities</a><a href="${path("pages/search/")}">Search all pages</a><a href="${path("pages/store/index.html")}">Store preview</a></div>
       <div class="footer-col"><span>PEOPLE &amp; SERVICES</span><a href="${path("pages/portfolio/index.html")}">Portfolios</a><a href="${path("pages/portfolio/team/marc/")}">Marc Johnford</a><a href="${path("pages/portfolio/team/carl/")}">Carl Vincent</a><a href="${path("pages/services/index.html")}">Professional services</a></div>
       <div class="footer-col"><span>ABOUT &amp; LEGAL</span><a href="${path("pages/about.html")}">About MOB EXTRA</a><a href="${path("pages/editorial.html")}">Editorial policy</a><a href="${path("pages/contact.html")}">Contact</a><a href="${path("pages/privacy.html")}">Privacy policy</a><a href="${path("pages/terms.html")}">Terms of use</a></div>
     </div><div class="container footer-bottom"><span>© <span data-year>2026</span> MOB EXTRA</span><span>Tools, hubs, and more for mobile and desktop.</span><a href="#main">Back to top <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a></div></footer>`;
@@ -293,15 +300,28 @@
 
   window.siteCatalogReady = loadCatalog()
     .then((catalog) => {
+      const normalizeNavigationPath = (href) =>
+        new URL(href).pathname.replace(/(?:\/index\.html|\/)$/i, "");
+      const primaryNavigationPaths = new Set(
+        Array.from(document.querySelectorAll(".main-nav > a"), (link) =>
+          normalizeNavigationPath(link.href),
+        ),
+      );
       for (const section of ["hubs", "tools", "more"]) {
         const group = document.querySelector(`[data-nav-group="${section}"] .nav-menu`);
         if (!group) continue;
         const selected = catalog.filter((page) => page.section === section);
-        if (section === "tools") group.innerHTML = `<a href="${path("pages/web-dev/")}">All tools</a>`;
+        if (section === "tools") {
+          group.innerHTML = `
+            <a href="${path("pages/tools/")}"${currentPath.includes("/pages/tools/") ? ' aria-current="page"' : ""}>All tools</a>
+            <a href="${path("pages/web-dev/")}"${currentPath.includes("/pages/web-dev/") ? ' aria-current="page"' : ""}>Web Development</a>
+            <a href="${path("pages/programming/")}"${currentPath.includes("/pages/programming/") ? ' aria-current="page"' : ""}>Programming</a>
+            <span class="nav-menu-divider" aria-hidden="true"></span>`;
+        }
         else if (section === "hubs") group.innerHTML = `<a href="${path("pages/gaming/")}">All game hubs</a>`;
         else group.replaceChildren();
         const navigationPages = section === "more"
-          ? selected.filter(isPortfolioNavigationPage)
+          ? selected.filter((page) => !primaryNavigationPaths.has(normalizeNavigationPath(page.url)))
           : selected;
         navigationPages.forEach((page) => {
           const link = document.createElement("a");

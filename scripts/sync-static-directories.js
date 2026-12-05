@@ -42,6 +42,92 @@ function readPageMetadata(html) {
   return meta;
 }
 
+function decodeHtmlEntities(value) {
+  const namedEntities = {
+    amp: "&",
+    apos: "'",
+    bull: "•",
+    copy: "©",
+    hellip: "…",
+    ldquo: "“",
+    lsquo: "‘",
+    mdash: "—",
+    nbsp: " ",
+    ndash: "–",
+    quot: '"',
+    rdquo: "”",
+    reg: "®",
+    rsquo: "’",
+    trade: "™",
+    times: "×",
+  };
+  return String(value || "").replace(
+    /&(#x[\da-f]+|#\d+|[a-z][a-z0-9]+);/gi,
+    (entity, value) => {
+      if (value[0] !== "#") {
+        return namedEntities[value.toLowerCase()] || entity;
+      }
+      const codePoint = value[1].toLowerCase() === "x"
+        ? Number.parseInt(value.slice(2), 16)
+        : Number.parseInt(value.slice(1), 10);
+      return Number.isInteger(codePoint) && codePoint <= 0x10ffff
+        ? String.fromCodePoint(codePoint)
+        : entity;
+    },
+  );
+}
+
+function extractPageText(html) {
+  const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] || html;
+  const main = body.match(/<main\b[^>]*>([\s\S]*?)<\/main\s*>/i)?.[1] || body;
+  return decodeHtmlEntities(
+    main
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(
+        /<(script|style|template|svg|noscript|header|footer|nav)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,
+        " ",
+      )
+      .replace(/<[^>]*>/g, " "),
+  )
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function collectHtmlFiles(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const entryPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) return collectHtmlFiles(entryPath);
+    return entry.isFile() && path.extname(entry.name).toLowerCase() === ".html"
+      ? [entryPath]
+      : [];
+  });
+}
+
+function routeFromHtmlPath(relativePath) {
+  const route = relativePath.split(path.sep).join("/");
+  if (route === "index.html") return "";
+  return route.endsWith("/index.html")
+    ? route.slice(0, -"index.html".length)
+    : route;
+}
+
+function searchCategory(route, section) {
+  const normalizedRoute = route.toLowerCase();
+  if (/(^|\/)(legal|privacy|terms|editorial)(\.html)?\/?$/.test(normalizedRoute)) {
+    return "Legal & policies";
+  }
+  if (normalizedRoute.startsWith("pages/portfolio/")) return "Portfolios";
+  if (normalizedRoute.startsWith("pages/gaming/")) return "Gaming";
+  if (
+    section === "tools" ||
+    normalizedRoute.startsWith("pages/tools/") ||
+    normalizedRoute.startsWith("pages/web-dev/")
+  ) {
+    return "Tools & utilities";
+  }
+  return "Other pages";
+}
+
 function localPagePath(url) {
   if (!url.pathname.startsWith(sitePrefix)) {
     throw new Error(`Sitemap route is outside ${sitePrefix}: ${url.href}`);
@@ -124,11 +210,74 @@ fs.writeFileSync(
   `${JSON.stringify({ version: 1, pages }, null, 2)}\n`,
 );
 
-function cardMarkup(page, sourcePath) {
+const searchPages = [
+  path.join(root, "index.html"),
+  ...collectHtmlFiles(path.join(root, "pages")),
+]
+  .filter((filePath) => fs.existsSync(filePath))
+  .map((filePath) => {
+    const relativePath = path.relative(root, filePath);
+    const route = routeFromHtmlPath(relativePath);
+    const html = fs.readFileSync(filePath, "utf8");
+    const metadata = readPageMetadata(html);
+    const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i);
+    const title = decodeHtmlEntities(
+      metadata["nav-label"] ||
+        titleMatch?.[1].replace(/<[^>]*>/g, " ") ||
+        path.basename(filePath, ".html"),
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+    const routeSegments = route.split("/").filter(Boolean);
+    const firstPageSegment =
+      routeSegments[0] === "pages" ? routeSegments[1] || "" : "";
+    const parentFolder = path.posix.extname(firstPageSegment)
+      ? ""
+      : firstPageSegment;
+    const section = metadata["nav-section"] || "";
+
+    return {
+      url: route,
+      title,
+      label: metadata["nav-label"] || title,
+      description:
+        metadata["nav-description"] || metadata.description || "",
+      content: extractPageText(html),
+      section,
+      parentFolder,
+      homeCardTitle: metadata["home-card-title"] || "",
+      directoryTitle: metadata["directory-title"] || "",
+      directoryCategory: metadata["directory-category"] || "",
+      searchCategory: searchCategory(route, section),
+    };
+  })
+  .sort((left, right) => left.url.localeCompare(right.url));
+
+const searchIndexPath = path.join(root, "assets", "data", "search-index.json");
+fs.writeFileSync(
+  searchIndexPath,
+  `${JSON.stringify({ version: 1, pages: searchPages }, null, 2)}\n`,
+);
+
+function cardMarkup(page, sourcePath, directoryCategory) {
   const targetUrl = new URL(page.url, rootUrl);
   const href = hrefFromPage(sourcePath, targetUrl);
   const searchable = `${page.label} ${page.description}`.toLocaleLowerCase();
+  const toolCategories = {
+    "gaming/codm": "CALL OF DUTY: MOBILE",
+    "gaming/mlbb": "MOBILE LEGENDS: BANG BANG",
+    "web-dev": "WEB DEVELOPMENT",
+  };
+  const toolCategory = directoryCategory === "tools"
+    ? `<span class="directory-category">${escapeHtml(
+        toolCategories[page.directoryCategory] ||
+          (page.directoryCategory || page.parentFolder)
+            .replace(/[-_/]+/g, " ")
+            .toLocaleUpperCase(),
+      )}</span>`
+    : "";
   return `\n          <article class="tool-card directory-card" data-directory-card data-search="${escapeHtml(searchable)}">
+            ${toolCategory}
             <h2>${escapeHtml(page.label)}</h2>
             <p>${escapeHtml(page.description)}</p>
             <a class="text-link" href="${escapeHtml(href)}">Explore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
@@ -272,6 +421,7 @@ const directoryFiles = [
   "pages/gaming/codm/index.html",
   "pages/gaming/mlbb/index.html",
   "pages/web-dev/index.html",
+  "pages/tools/index.html",
   "pages/programming/index.html",
 ];
 let generatedCards = 0;
@@ -284,13 +434,15 @@ for (const relativePath of directoryFiles) {
     throw new Error(`Static directory markers are missing in ${relativePath}`);
   }
   const category = current[1];
-  const directoryPages = pages.filter(
-    (page) => page.directoryCategory === category,
+  const directoryPages = pages.filter((page) =>
+    category === "tools"
+      ? page.section === "tools"
+      : page.directoryCategory === category,
   );
   generatedCards += directoryPages.length;
   const content = directoryPages.length
     ? directoryPages
-        .map((page) => cardMarkup(page, relativePath))
+        .map((page) => cardMarkup(page, relativePath, category))
         .join("")
     : '\n          <p class="content-card directory-empty">More resources will be listed here as they become available.</p>';
   html = html.replace(

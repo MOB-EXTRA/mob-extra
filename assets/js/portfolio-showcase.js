@@ -137,6 +137,9 @@
     hosts.forEach((host) => {
       const section = document.createElement("section");
       section.className = "section container portfolio-showcase";
+      if (isDirectory(window.location.pathname)) {
+        section.id = "portfolio-directory";
+      }
       section.setAttribute("aria-labelledby", "portfolio-showcase-title");
 
       const heading = document.createElement("div");

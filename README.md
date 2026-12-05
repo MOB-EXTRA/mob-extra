@@ -23,7 +23,7 @@ There is no package manager, framework build, or dependency-install step. To pre
 
 1. Open the repository root in an editor.
 2. Start a static HTTP server from the repository root (for example, VS Code Live Server or `python -m http.server 5500`).
-3. Generate the sitemap catalog and static directory cards with `node scripts/sync-static-directories.js`.
+3. Generate the sitemap catalog, full-text search index, and static directory cards with `node scripts/sync-static-directories.js`.
 4. Open the server's URL in a browser and test both the root page and the `/pages/` routes.
 
 Use an HTTP server rather than opening files with `file://`. Shared navigation, JavaScript modules, sitemap discovery, and remote data requests rely on browser HTTP behavior. Static directory links are committed/generated into the HTML, so directory content remains available to crawlers and visitors without JavaScript; client-side code adds search filtering.
@@ -40,7 +40,8 @@ Use an HTTP server rather than opening files with `file://`. Shared navigation, 
 | `/pages/gaming/mlbb/` | MLBB overview and automatically synchronized MLBB resources. |
 | `/pages/gaming/mlbb/redeem-codes/` | Shared-data MLBB redeem-code hub. |
 | `/pages/gaming/mlbb/ptb-hub/` | MLBB advanced-server information; no live source or download is currently claimed. |
-| `/pages/web-dev/` | Static directory for web-development utilities. |
+| `/pages/tools/` | Searchable directory of every published MOB EXTRA tool across all categories. |
+| `/pages/web-dev/` | Static directory for web-development tools. |
 | `/pages/gaming/codm/ign-formatter/` | Client-side CODM name formatter. |
 | `/pages/web-dev/px-rem-converter/` | PX/REM converter, batch CSS converter, and `clamp()` helper. |
 | `/pages/programming/` | Directory reserved for programming guides and utilities. |
@@ -78,8 +79,9 @@ The website's public page catalog and route inventory are based on `sitemap.xml`
 │       ├── pages/                     # Feature-specific hub, tool, and store logic
 │       └── server/                    # Shared GitHub/Firebase browser adapters
 ├── pages/
+│   ├── tools/                         # Cross-category directory of all tools
 │   ├── gaming/                        # Game directory, CODM, MLBB, and game-specific tools
-│   ├── web-dev/                       # Web-development tools and directory
+│   ├── web-dev/                       # Web-development tools and category directory
 │   ├── programming/                   # Programming directory
 │   ├── portfolio/                     # Directory and portfolio sites
 │   │   ├── team/                      # MOB EXTRA team/owner portfolios
@@ -113,7 +115,7 @@ The website's public page catalog and route inventory are based on `sitemap.xml`
 - `assets/js/components.js` builds the common site header and footer, loads shared site configuration when needed, and reads `assets/data/site-catalog.json` for shared navigation. It falls back to sitemap/page-metadata discovery if the generated catalog is unavailable.
 - `assets/js/site.js` initializes shared navigation, including its mobile menu, reveal behavior, and common site interactions.
 - `assets/js/theme.js` applies the saved or device-default color preference and installs the appearance control on eligible portfolio pages. `scroll-header.js` provides shared scroll-aware header behavior.
-- `assets/js/global-search.js` provides reusable search with shared catalog indexing, a domain synonym dictionary, relevance ranking, and typo tolerance. Add `data-global-search` to an input inside its `data-static-directory` container to limit results to that folder and its nested routes (for example, CODM results stay within `gaming/codm`, while `gaming` includes all game hubs). Inputs outside a directory container search site-wide. Load the script after `components.js`; static directory cards remain the no-JavaScript fallback. `portfolio-showcase.js` uses the generated sitemap catalog to discover portfolio entries.
+- `assets/js/global-search.js` provides reusable full-text search with a domain synonym dictionary, relevance ranking, and typo tolerance. `assets/data/search-index.json` indexes every HTML page under `pages/` and the homepage; the dedicated `/pages/search/` page can filter results by category. Add `data-global-search` to an input inside its `data-static-directory` container to limit results to that folder and its nested routes (for example, CODM results stay within `gaming/codm`, while `gaming` includes all game hubs). Inputs outside a directory container search site-wide. Load the script after `components.js`; static directory cards remain the no-JavaScript fallback. `portfolio-showcase.js` uses the generated sitemap catalog to discover portfolio entries.
 - `assets/js/pages/` contains feature logic: CODM formatter, CODM PTB guide, redeem hubs, PX/REM tool, and store preview.
 - `assets/js/server/` owns shared external data and review service adapters; see [Data sources and integrations](#data-sources-and-integrations).
 - `assets/js/review-bootstrap.js`, `review-widget.js`, `review-stars.js`, and `service-reviews.js` provide shared review initialization, display, and submission behavior.
@@ -142,9 +144,9 @@ Paths to shared assets are relative to the HTML file, so a page nested more deep
 
 ### Sitemap metadata
 
-`scripts/sync-static-directories.js` reads the sitemap, extracts metadata and each page's top-level parent folder, writes `assets/data/site-catalog.json`, and renders cards into marked directory sections. Homepage Gaming cards are selected by their `pages/gaming/` route, so tools and hubs in that folder appear there; pages marked `nav-section="tools"` also appear in Utilities, even if they are already listed under Gaming. Gaming card artwork automatically uses the game name from its folder, with known display names for CODM and MLBB and a readable folder-name fallback for new games. New pages are discovered after they are added to the sitemap and given the standard navigation metadata. Run the script after changing routes or page metadata. The `sync-static-directories.yml` workflow runs on relevant pushes and manual dispatch, then commits generated output when it changes. Static cards are present in the HTML before JavaScript runs; search is progressive enhancement only.
+`scripts/sync-static-directories.js` reads the sitemap, extracts navigation metadata, writes `assets/data/site-catalog.json`, generates `assets/data/search-index.json` from every HTML page under `pages/` plus the homepage, and renders cards into marked directory sections. This full-text index includes standalone portfolio and legal pages even when they are not in the sitemap. The `/pages/tools/` directory automatically includes every sitemap-listed page with `nav-section="tools"`, regardless of its category or folder; the Web Development page remains scoped to `directory-category="web-dev"`. Homepage Gaming cards are selected by their `pages/gaming/` route, so tools and hubs in that folder appear there; pages marked `nav-section="tools"` also appear in Utilities. Gaming card artwork automatically uses the game name from its folder, with known display names for CODM and MLBB and a readable folder-name fallback for new games. New pages are discovered after they are added to the sitemap and given the standard navigation metadata. Run the script after changing routes or page metadata. The `sync-static-directories.yml` workflow runs on relevant pushes and manual dispatch, then commits generated output when it changes. Static cards are present in the HTML before JavaScript runs; search is progressive enhancement only.
 
-Directory and navigation entries are sourced from pages listed in `sitemap.xml`; their page metadata supplies labels and descriptions. Typical fields include:
+Directory and navigation entries are sourced from pages listed in `sitemap.xml`; their page metadata supplies labels and descriptions. The More dropdown automatically includes sitemap-listed pages marked `nav-section="more"` unless the destination already has a top-level navigation link. Typical fields include:
 
 ```html
 <meta name="nav-section" content="tools" />
@@ -152,7 +154,7 @@ Directory and navigation entries are sourced from pages listed in `sitemap.xml`;
 <meta name="nav-description" content="A concise directory description." />
 ```
 
-Use `nav-section="hubs"` for game pages, `nav-section="tools"` for utilities, and `nav-section="more"` for portfolio or other catalog entries. Add `directory-category` to pages that should appear in a generated directory. Current values include `gaming`, `gaming/codm`, `gaming/mlbb`, and `web-dev`; programming entries can use `programming`. Portfolio pages also use `portfolio-group="team"` or `portfolio-group="community"` and `directory-*` metadata for their showcase cards. Add a new public page to the sitemap as well as adding its metadata; metadata on an unlisted page does not make it discoverable.
+Use `nav-section="hubs"` for game pages, `nav-section="tools"` for utilities, and `nav-section="more"` for portfolio or other catalog entries. Add `directory-category` to pages that should appear in a specific generated directory. Current values include `gaming`, `gaming/codm`, `gaming/mlbb`, and `web-dev`; programming entries can use `programming`. Every page marked `nav-section="tools"` is also included in the all-tools directory, independent of `directory-category`. Portfolio pages also use `portfolio-group="team"` or `portfolio-group="community"` and `directory-*` metadata for their showcase cards. Add a new public page to the sitemap as well as adding its metadata; metadata on an unlisted page does not make it discoverable.
 
 ### Themes and shared UI
 
@@ -233,7 +235,7 @@ The catalog uses the current page and sitemap metadata to choose a default categ
 
 ### Add a tool or hub page
 
-1. Create the page under `pages/web-dev/` or `pages/gaming/`.
+1. Create the page under the appropriate category, such as `pages/web-dev/` or `pages/gaming/`.
 2. Reuse the common shell placeholders and load `components.js` and `site.js` with correct relative paths.
 3. Add the page URL to `sitemap.xml` and provide `nav-section`, `nav-label`, and `nav-description` metadata.
 4. Link shared styles from `assets/css/` and put page-specific behavior in `assets/js/pages/` when it is reusable or substantial.
