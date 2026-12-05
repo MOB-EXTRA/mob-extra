@@ -1,3 +1,7 @@
+.store-information {
+  padding-block: 28px 80px;
+}
+
 .store-hero {
   position: relative;
   overflow: hidden;

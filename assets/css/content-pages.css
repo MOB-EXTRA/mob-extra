@@ -87,6 +87,9 @@
 .content-card+.content-card {
   margin-top: 16px;
 }
+.directory-notice {
+  margin-top: 20px;
+}
 .content-card h3 {
   font: 600 15px var(--display);
   margin: 24px 0 6px;

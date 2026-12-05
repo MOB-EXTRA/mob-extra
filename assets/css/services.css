@@ -332,6 +332,10 @@
   box-shadow: var(--shadow-soft);
 }
 
+.service-directory-info {
+  margin-top: 24px;
+}
+
 html[data-theme] .services-page .service-projects {
   background:
     radial-gradient(ellipse at 2% 0%, var(--lime-soft), transparent 44%),
