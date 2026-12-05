@@ -137,6 +137,7 @@
 }
 
 .formatter-control-panel {
+  align-self: start;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -303,6 +304,10 @@
   margin: 12px 0 0;
   color: var(--lime);
   font-size: 12px;
+}
+
+.formatter-card .formatter-message:empty {
+  display: none;
 }
 
 /* ==========================================
