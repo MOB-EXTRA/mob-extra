@@ -94,7 +94,8 @@ if (isReviewEnabled(document) && !window.mobExtraReviewBootstrapLoaded) {
       main?.querySelector(".page-content")?.firstElementChild ||
       null;
   }
-  const bootstrapTarget = compactReviewTarget || footer;
+  const bootstrapTarget =
+    compactReviewTarget || document.querySelector("main") || footer;
   if ("IntersectionObserver" in window && bootstrapTarget) {
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;

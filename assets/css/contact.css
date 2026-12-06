@@ -10,6 +10,24 @@
   padding-bottom: 88px;
 }
 
+.contact-help {
+  margin-top: 28px;
+}
+
+.contact-help ol {
+  display: grid;
+  gap: 12px;
+  padding-left: 20px;
+  margin: 15px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.contact-help ol strong {
+  color: var(--ink);
+}
+
 .contact-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(290px, .75fr);
