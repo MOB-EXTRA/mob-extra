@@ -577,7 +577,7 @@
           console.error("The global search request failed.", error);
           if (currentRequest !== requestId) return;
           status.textContent =
-            "Search is temporarily unavailable. Please try again.";
+            "Search is temporarily unavailable. Please reload the page and try again.";
         });
     });
   }

@@ -572,19 +572,20 @@ function showReviewLoadError() {
   const liveStatus = document.querySelector("[data-review-live-status]");
   if (liveStatus) {
     liveStatus.classList.add("is-offline");
-    liveStatus.lastChild.textContent = " Feed temporarily unavailable";
+    liveStatus.lastChild.textContent = " Feed unavailable. Reload the page to retry.";
   }
   if (!list) return;
   const state = document.createElement("p");
   state.className = "service-review-state";
   state.textContent =
-    "Reviews are temporarily unavailable. Please try again later.";
+    "Reviews are temporarily unavailable. Please reload the page to try again.";
   list.replaceChildren(state);
 
   const unavailableMessage = (className) => {
     const message = document.createElement("p");
     message.className = className;
-    message.textContent = "Review data is temporarily unavailable.";
+    message.textContent =
+      "Review data is temporarily unavailable. Please reload the page to try again.";
     return message;
   };
   document

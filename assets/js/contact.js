@@ -50,7 +50,7 @@
     const config = window.MOB_EXTRA_SITE_CONFIG;
     if (!config || !config.contactEmail) {
       copyStatus.textContent =
-        "The email address is temporarily unavailable. Please try again later.";
+        "The contact email could not be loaded. Please reload the page and try again.";
       console.error("The shared contact email configuration is unavailable.");
       return;
     }

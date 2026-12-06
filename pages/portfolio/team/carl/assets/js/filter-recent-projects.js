@@ -292,7 +292,7 @@
     } catch (error) {
       console.error("Shared portfolio projects could not be loaded.", error);
       showStatus(
-        "Project folders or details are temporarily unavailable. Please try again later.",
+        "Project folders or details are temporarily unavailable. Please reload the page and try again.",
         "build-data-error",
       );
     }

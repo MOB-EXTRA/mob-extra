@@ -360,7 +360,7 @@
       root.replaceChildren(
         element('span', 'small-label', 'LIVE TEST BUILD STATUS'),
         element('h2', '', 'Status unavailable'),
-        element('p', '', 'We could not reach any of the shared test build repositories. Please try again later.')
+        element('p', '', 'We couldn’t load the test build information. Please reload the page and try again.')
       );
     });
 })();

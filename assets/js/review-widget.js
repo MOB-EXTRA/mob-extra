@@ -104,7 +104,8 @@ if (
   import("./service-reviews.js").catch((error) => {
     console.warn("Review analytics could not be loaded.", error);
     const status = section.querySelector("[data-review-live-status]");
-    if (status) status.textContent = " Review feed temporarily unavailable";
+    if (status)
+      status.textContent = " Review feed unavailable. Reload the page to retry.";
   });
 
   const form = section.querySelector("[data-review-submit]");
@@ -284,7 +285,8 @@ if (
     if (error) {
       const state = document.createElement("p");
       state.className = "compact-review-recent-state";
-      state.textContent = "Recent reviews are temporarily unavailable.";
+      state.textContent =
+        "Recent reviews are temporarily unavailable. Please reload the page to try again.";
       compactReview.recent.replaceChildren(state);
       return;
     }
@@ -977,7 +979,9 @@ if (
         setReviewStatus(message, "warning");
         authorInput.focus();
       } else {
-        setReviewStatus("We couldn’t submit that review. Please try again later.");
+        setReviewStatus(
+          "We couldn’t submit your review. Please try again. If the issue persists, save a copy of your review, reload the page, and resubmit.",
+        );
       }
     } finally {
       setSubmissionDisabled(false);

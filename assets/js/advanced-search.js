@@ -83,7 +83,8 @@
     } catch (error) {
       console.error("The advanced site search failed.", error);
       if (currentRequest === requestId) {
-        status.textContent = "Search is temporarily unavailable. Please try again.";
+        status.textContent =
+          "Search is temporarily unavailable. Please reload the page and try again.";
         results.replaceChildren();
       }
     }
@@ -126,7 +127,8 @@
 
   if (!window.MobExtraSearch) {
     console.error("The shared site search engine was not loaded.");
-    status.textContent = "Search is temporarily unavailable. Please try again.";
+    status.textContent =
+      "Search is temporarily unavailable. Please reload the page and try again.";
     return;
   }
 
@@ -143,6 +145,7 @@
     })
     .catch((error) => {
       console.error("The full-text search index could not be prepared.", error);
-      status.textContent = "Search is temporarily unavailable. Please try again.";
+      status.textContent =
+        "Search is temporarily unavailable. Please reload the page and try again.";
     });
 })();

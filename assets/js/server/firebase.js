@@ -82,9 +82,7 @@ async function getUsernameRegistryRef(firestore, db) {
           (entry) => entry.data()[USERNAME_REGISTRY_ANCHOR_FIELD] === true,
         );
         if (anchors.length !== 1) {
-          throw new Error(
-            "The review username registry is not initialized. Please try again later.",
-          );
+          throw new Error("The review username registry has not been initialized.");
         }
         return anchors[0].ref;
       })

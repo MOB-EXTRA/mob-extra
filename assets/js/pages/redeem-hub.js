@@ -357,8 +357,7 @@
 
       listRoot.innerHTML = `
         <div class="no-codes">
-          We could not reach the shared code sources.
-          Please try again later.
+          We couldn’t load the shared code sources. Please reload the page and try again.
         </div>
       `;
     });

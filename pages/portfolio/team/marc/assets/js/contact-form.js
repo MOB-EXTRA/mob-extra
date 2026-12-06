@@ -29,7 +29,7 @@ function initializeContactForm() {
       const formNote = form.querySelector("#form-note");
       if (formNote) {
         formNote.textContent =
-          "The contact email is unavailable right now. Please try again later.";
+          "The contact email could not be loaded. Please reload the page and try again.";
       }
       console.error("The contact form cannot be submitted without a configured recipient.");
       return;
