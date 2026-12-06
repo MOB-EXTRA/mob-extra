@@ -12,11 +12,13 @@
     codm: {
       name: "CODM",
       defaultRegion: "Global",
+      allVersionsLabel: "All",
     },
 
     mlbb: {
       name: "MLBB",
       defaultRegion: "Global",
+      allVersionsLabel: "All",
     },
 
     // FUTURE EXAMPLES:
@@ -55,11 +57,10 @@
   const sourceLabel = hub.querySelector("[data-code-source]");
   const searchInput = hub.querySelector("[data-code-search]");
   const limitSelect = hub.querySelector("[data-code-limit]");
+  const filterRoot = hub.querySelector("[data-code-filters]");
 
-  const filterButtons = [...hub.querySelectorAll("[data-code-filter]")];
-
-  if (!listRoot) {
-    console.error("[Redeem Hub] Code list element not found.");
+  if (!listRoot || !filterRoot) {
+    console.error("[Redeem Hub] Code list or version filter element not found.");
     return;
   }
 
@@ -68,8 +69,12 @@
   // ==================================================
 
   let codes = [];
-  let activeRegion = "all";
+  let activeRegion = "";
   let isLoading = true;
+
+  function normalizeVersion(version) {
+    return version.trim().toLowerCase();
+  }
 
   // ==================================================
   // 4. HTML ESCAPING
@@ -154,7 +159,7 @@
 
     const filteredCodes = codes.filter((item) => {
       const matchesRegion =
-        activeRegion === "all" || item.region.toLowerCase() === activeRegion;
+        !activeRegion || normalizeVersion(item.region) === activeRegion;
 
       const matchesSearch =
         !query ||
@@ -263,6 +268,32 @@
       .join("");
   }
 
+  function renderVersionFilters() {
+    const versions = new Map();
+
+    codes.forEach((item) => {
+      const key = normalizeVersion(item.region);
+      if (key && !versions.has(key)) versions.set(key, item.region.trim());
+    });
+
+    filterRoot.replaceChildren();
+
+    const filters = [
+      { key: "", label: config.allVersionsLabel },
+      ...[...versions].map(([key, label]) => ({ key, label })),
+    ];
+
+    filters.forEach(({ key, label }, index) => {
+      const button = document.createElement("button");
+      button.className = `filter-btn${index === 0 ? " active" : ""}`;
+      button.type = "button";
+      button.dataset.codeFilter = key;
+      button.textContent = label;
+      button.setAttribute("aria-pressed", index === 0 ? "true" : "false");
+      filterRoot.appendChild(button);
+    });
+  }
+
   // ==================================================
   // 8. INITIALIZE DATA LOADING
   // ==================================================
@@ -292,6 +323,7 @@
 
     .then((result) => {
       codes = result.entries;
+      renderVersionFilters();
       isLoading = false;
       listRoot.setAttribute("aria-busy", "false");
 
@@ -347,16 +379,19 @@
   // 11. REGION FILTERS
   // ==================================================
 
-  filterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      filterButtons.forEach((candidate) => {
-        candidate.classList.toggle("active", candidate === button);
-      });
+  filterRoot.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-code-filter]");
+    if (!button || !filterRoot.contains(button)) return;
 
-      activeRegion = button.dataset.codeFilter;
+    activeRegion = button.dataset.codeFilter;
 
-      render();
+    filterRoot.querySelectorAll("[data-code-filter]").forEach((candidate) => {
+      const isActive = candidate === button;
+      candidate.classList.toggle("active", isActive);
+      candidate.setAttribute("aria-pressed", String(isActive));
     });
+
+    render();
   });
 
   // ==================================================
