@@ -32,6 +32,19 @@
   font-size: 11px;
   margin: 4px 0 0;
 }
+.status-line i {
+  display: inline-grid;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 1em;
+  place-items: center;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--lime);
+  font-size: 13px;
+  line-height: 1;
+}
 .code-filters {
   display: flex;
   min-width: 0;
