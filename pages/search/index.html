@@ -47,7 +47,7 @@
       </section>
 
       <section class="page-content container">
-        <div class="advanced-search-panel">
+        <div id="advanced-search-panel" class="advanced-search-panel">
           <form id="advanced-search-form" class="advanced-search-form" role="search">
             <label class="advanced-search-field" for="advanced-search-query">
               <span class="advanced-search-field-label">
@@ -60,7 +60,6 @@
                 type="search"
                 placeholder="Try “privacy”, “CODM”, or “AutoCAD”"
                 autocomplete="off"
-                autofocus
                 aria-controls="advanced-search-results"
               />
             </label>
@@ -75,14 +74,16 @@
                 <option value="Other pages">Other pages</option>
               </select>
             </label>
-            <button class="advanced-search-button" type="submit">Search</button>
-            <button
-              id="advanced-search-clear"
-              class="advanced-search-button advanced-search-button--secondary"
-              type="button"
-            >
-              Clear
-            </button>
+            <div class="advanced-search-actions">
+              <button class="advanced-search-button" type="submit">Search</button>
+              <button
+                id="advanced-search-clear"
+                class="advanced-search-button advanced-search-button--secondary"
+                type="button"
+              >
+                Clear
+              </button>
+            </div>
           </form>
           <div class="advanced-search-note">
             <i class="fa-solid fa-circle-info advanced-search-info-icon" aria-hidden="true"></i>

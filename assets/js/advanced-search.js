@@ -93,6 +93,7 @@
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     window.clearTimeout(debounceTimer);
+    input.blur();
     search();
   });
 
@@ -120,7 +121,6 @@
 
   const params = new URLSearchParams(window.location.search);
   input.value = params.get("q") || "";
-  input.focus({ preventScroll: true });
   if ([...category.options].some((option) => option.value === params.get("type"))) {
     category.value = params.get("type");
   }

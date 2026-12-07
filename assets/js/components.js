@@ -23,14 +23,14 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header"><div class="container nav-wrap">
       <a class="brand" href="${path("index.html")}"><img src="${path("assets/img/mob-extra.png")}" alt="" width="38" height="38"><span>MOB<span class="brand-accent">EXTRA</span><small>USEFUL EXTRAS</small></span></a>
-      <a class="nav-search-compact" href="${path("pages/search/")}" aria-label="Search all pages"${currentPath.includes("/pages/search/") ? ' aria-current="page"' : ""}><span class="nav-search-icon" aria-hidden="true"></span><span>Search</span></a>
+      <a class="nav-search-compact" href="${path("pages/search/")}#advanced-search-panel" aria-label="Search all pages"${currentPath.includes("/pages/search/") ? ' aria-current="page"' : ""}><span class="nav-search-icon" aria-hidden="true"></span><span>Search</span></a>
       <button class="menu-toggle" id="site-nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation"><span></span><span></span></button>
       <nav class="main-nav" id="site-nav" aria-label="Main navigation">
         <a class="${currentPath === `${sitePrefix}/index.html` || currentPath === `${sitePrefix}/` ? "active" : ""}" href="${path("index.html")}">Home</a>
         <div class="nav-group" data-nav-group="hubs"><a class="${currentPath.includes("/pages/gaming/") ? "active" : ""}" href="${path("pages/gaming/")}" aria-expanded="false">Hubs <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/gaming/")}">All game hubs</a></div></div>
         <div class="nav-group" data-nav-group="tools"><a class="${isToolsPage ? "active" : ""}" href="${path("pages/tools/")}" aria-expanded="false">Tools <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/tools/")}">All tools</a></div></div>
         <div class="nav-group" data-nav-group="more"><a href="${path("pages/portfolio/index.html")}" aria-expanded="false">More <span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></a><div class="nav-menu"><a href="${path("pages/portfolio/index.html")}">Portfolios</a><a href="${path("pages/about.html")}">About MOB EXTRA</a></div></div>
-        <a class="${currentPath.includes("/pages/search/") ? "active" : ""}" href="${path("pages/search/")}"${currentPath.includes("/pages/search/") ? ' aria-current="page"' : ""}>Search</a>
+        <a class="${currentPath.includes("/pages/search/") ? "active" : ""}" href="${path("pages/search/")}#advanced-search-panel"${currentPath.includes("/pages/search/") ? ' aria-current="page"' : ""}>Search</a>
         <a class="${currentPath.includes("/pages/services/") ? "active" : ""}" href="${path("pages/services/index.html")}">Services</a>
         <a class="${currentPath.includes("/pages/store/") ? "active" : ""}" href="${path("pages/store/index.html")}">Store</a>
         <div class="theme-control">
