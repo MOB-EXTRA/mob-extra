@@ -415,6 +415,10 @@
   padding-top: 15px;
 }
 
+.project-highlights.mob-extra-eng-highlights {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .project-highlight {
   display: flex;
   flex-direction: column;
@@ -427,10 +431,21 @@
   background: var(--panel);
 }
 
+.mob-extra-eng-highlights .project-highlight {
+  min-height: 0;
+}
+
 .project-highlight > span {
   color: var(--lime);
   font: 600 7px var(--mono);
   letter-spacing: .09em;
+}
+
+.project-highlight p {
+  margin: 8px 0 0;
+  color: #737a73;
+  font-size: 11px;
+  line-height: 1.7;
 }
 
 .round-link {

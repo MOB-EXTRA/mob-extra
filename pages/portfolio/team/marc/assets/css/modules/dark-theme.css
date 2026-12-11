@@ -279,6 +279,10 @@ body {
   color: #78a0b6;
 }
 
+.project-highlight p {
+  color: #9baabd;
+}
+
 .round-link {
   border-color: #ffffff29;
   color: #c7d4e3;

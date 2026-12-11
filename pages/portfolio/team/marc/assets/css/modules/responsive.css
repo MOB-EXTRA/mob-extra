@@ -268,6 +268,10 @@
     grid-auto-rows: auto;
   }
 
+  .project-highlights.mob-extra-eng-highlights {
+    grid-template-columns: 1fr;
+  }
+
   .project-highlight {
     min-height: 0;
   }

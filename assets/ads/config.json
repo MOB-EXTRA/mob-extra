@@ -61,6 +61,32 @@
       ],
       "href": "pages/services/index.html",
       "cta": "View services"
+    },
+    {
+      "sponsor": "MOB EXTRA ENG",
+      "label": "SPONSORED",
+      "title": "Construction planning, estimating, and project tools.",
+      "description": "Prepare BOQs, build schedules of values, track progress billing, and manage tool inventory in one connected workspace.",
+      "keywords": [
+        "construction",
+        "construction estimating",
+        "BOQ",
+        "bill of quantities",
+        "estimate",
+        "estimating",
+        "schedule of values",
+        "SOV",
+        "progress billing",
+        "project billing",
+        "tool crib",
+        "tool inventory",
+        "construction tools",
+        "civil engineering",
+        "project management",
+        "materials"
+      ],
+      "href": "https://mob-extra-eng.freedev.app/",
+      "cta": "Explore construction tools"
     }
   ]
 }
