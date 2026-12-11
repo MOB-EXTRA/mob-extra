@@ -314,6 +314,18 @@
   background-image: linear-gradient(130deg,#cad8c2,#e4e9df)
 }
 
+.work-visual.visual-mob-extra-eng {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.visual-mob-extra-eng img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .code-float {
   position: absolute;
   background: #f8f9f5;
