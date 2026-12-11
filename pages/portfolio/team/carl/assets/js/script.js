@@ -23,8 +23,23 @@ function updateGreeting() {
   greetingElement.textContent = greeting;
 }
 
+function updateExperienceYears() {
+  const experienceElement = document.querySelector("[data-experience-years]");
+
+  if (!experienceElement) return;
+
+  const startYear = Number(experienceElement.dataset.startYear);
+  if (!Number.isInteger(startYear) || startYear > new Date().getFullYear()) {
+    console.error("Invalid engineering experience start year.");
+    return;
+  }
+
+  experienceElement.textContent = `${new Date().getFullYear() - startYear}+`;
+}
+
 // Run immediately when the page loads
 updateGreeting();
+updateExperienceYears();
 
 // Refresh every minute
 setInterval(updateGreeting, 60000);
