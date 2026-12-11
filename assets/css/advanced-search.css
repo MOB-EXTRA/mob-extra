@@ -11,7 +11,7 @@
 
 .advanced-search-form {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.8fr) repeat(2, minmax(96px, 0.36fr));
+  grid-template-columns: minmax(0, 1.45fr) minmax(180px, 0.8fr) minmax(168px, 0.72fr);
   align-items: end;
   gap: 12px;
 }
@@ -19,11 +19,13 @@
 .advanced-search-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
   gap: 10px;
 }
 
 .advanced-search-field {
   display: grid;
+  min-width: 0;
   gap: 8px;
   color: var(--text);
   font: 700 12px/1.35 var(--display);
@@ -165,6 +167,7 @@ html[data-theme="light"] .advanced-search-button:not(.advanced-search-button--se
 
 .advanced-search-result {
   min-width: 0;
+  scroll-margin-top: 96px;
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 10px;

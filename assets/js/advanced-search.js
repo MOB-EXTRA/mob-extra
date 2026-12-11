@@ -65,7 +65,7 @@
       : "No matching pages. Try a broader search or another category.";
   }
 
-  async function search() {
+  async function search({ scrollToFirstResult = false } = {}) {
     const query = input.value.trim();
     const currentRequest = ++requestId;
     updateUrl();
@@ -79,7 +79,13 @@
     status.textContent = "Searching all site pages...";
     try {
       matches = await window.MobExtraSearch.search(query, 100);
-      if (currentRequest === requestId) renderMatches(query);
+      if (currentRequest === requestId) {
+        renderMatches(query);
+        const firstResult = results.firstElementChild;
+        if (scrollToFirstResult && firstResult) {
+          firstResult.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
     } catch (error) {
       console.error("The advanced site search failed.", error);
       if (currentRequest === requestId) {
@@ -94,7 +100,7 @@
     event.preventDefault();
     window.clearTimeout(debounceTimer);
     input.blur();
-    search();
+    search({ scrollToFirstResult: true });
   });
 
   input.addEventListener("input", () => {
