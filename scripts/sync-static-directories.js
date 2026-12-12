@@ -328,7 +328,9 @@ function homeCardMarkup(page, index, section) {
   const isFormatter = /formatter|name/i.test(title);
   const isRedeem = /redeem|codes?/i.test(title);
   const theme =
-    gameCode === "MLBB" || categoryParts[1] === "mlbb"
+    page.directoryCategory === "construction"
+      ? "eng"
+      : gameCode === "MLBB" || categoryParts[1] === "mlbb"
       ? "mlbb"
       : isTestServer
         ? "ptb"
@@ -342,6 +344,8 @@ function homeCardMarkup(page, index, section) {
           : isRedeem
             ? "fa-ticket"
             : "fa-gamepad"
+      : page.directoryCategory === "construction"
+        ? "fa-helmet-safety"
       : categoryParts[1] === "codm"
         ? "fa-font"
         : "fa-code";
@@ -354,12 +358,16 @@ function homeCardMarkup(page, index, section) {
           : isRedeem
             ? "REDEEM"
             : "GAME HUB"
-      : "UTILITY";
+      : page.directoryCategory === "construction"
+        ? "WORKSPACE"
+        : "UTILITY";
   const categoryLabel =
     gameCode === "CODM"
       ? "CALL OF DUTY: MOBILE"
       : gameCode === "MLBB"
         ? "MOBILE LEGENDS: BANG BANG"
+        : page.directoryCategory === "construction"
+          ? "CONSTRUCTION WORKSPACE"
         : section === "gaming"
           ? gameCode === "GAMES"
             ? "GAMING HUBS"
@@ -382,6 +390,8 @@ function homeCardMarkup(page, index, section) {
           : isRedeem
             ? "MLBB<br/>REWARDS"
             : "MLBB<br/>GAME HUB"
+        : page.directoryCategory === "construction"
+          ? "CONSTRUCTION<br/>TOOLS"
         : /px/i.test(title)
           ? "PX<br/>REM"
           : `${escapeHtml(gameCode || "WEB")}<br/>${section === "gaming" ? "GAMING" : "TOOLS"}`;
@@ -390,7 +400,9 @@ function homeCardMarkup(page, index, section) {
     .map(escapeHtml)
     .join("<br/>");
   const decoration =
-    theme === "mlbb"
+    theme === "eng"
+      ? '<div class="art-blueprint"></div>'
+      : theme === "mlbb"
       ? '<div class="art-sun"></div>'
       : theme === "ptb"
         ? '<div class="art-cross"></div>'

@@ -162,6 +162,26 @@
       "logoAlt": "MLBB test server logo"
     },
     {
+      "section": "tools",
+      "label": "MOB EXTRA ENG",
+      "parentFolder": "mob-extra-eng",
+      "homeCardTitle": "MOB EXTRA ENG",
+      "reviewCategory": "Utilities",
+      "reviewFeature": "MOB EXTRA ENG",
+      "portfolioGroup": "",
+      "description": "Explore a connected construction workspace for BOQ estimating, schedules of values, progress billing, and tool inventory.",
+      "directoryTitle": "MOB EXTRA ENG",
+      "directoryKicker": "CONSTRUCTION · PROJECT WORKSPACE",
+      "directoryCategory": "construction",
+      "url": "pages/mob-extra-eng/",
+      "image": "",
+      "imageWebp": "",
+      "imageAlt": "MOB EXTRA ENG preview",
+      "imageFit": "",
+      "logo": "",
+      "logoAlt": "MOB EXTRA ENG logo"
+    },
+    {
       "section": "more",
       "label": "Web Development",
       "parentFolder": "web-dev",

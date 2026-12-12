@@ -4,7 +4,7 @@
   const REPOSITORY_BASE =
     "https://mob-extra.github.io/MOBEXTRA.github.shared-data-repo.";
   const REPOSITORY_NUMBERS = [1, 2, 3];
-  const REQUEST_TIMEOUT_MS = 10000;
+  const REQUEST_TIMEOUT_MS = 6000;
   const PORTFOLIO_PROJECT_INDEX_URL = new URL(
     "../../data/shared-portfolio-project-index.json",
     document.currentScript.src,
@@ -222,77 +222,48 @@
     return project;
   }
 
-  async function loadFromRepositories(path, parse, preferredRepositoryNumber = 1) {
+  async function loadFromRepositories(path, parse) {
     const failures = [];
-    const preferredIndex = REPOSITORY_NUMBERS.indexOf(preferredRepositoryNumber);
-    const repositoryOrder =
-      preferredIndex < 0
-        ? REPOSITORY_NUMBERS
-        : [
-            ...REPOSITORY_NUMBERS.slice(preferredIndex),
-            ...REPOSITORY_NUMBERS.slice(0, preferredIndex),
-          ];
+    for (const number of REPOSITORY_NUMBERS) {
+      const url = `${REPOSITORY_BASE}${number}${path}`;
+      const controller = new AbortController();
+      const timeout = window.setTimeout(
+        () => controller.abort(),
+        REQUEST_TIMEOUT_MS,
+      );
 
-    return new Promise((resolve, reject) => {
-      const controllers = new Set();
-      let remaining = repositoryOrder.length;
-      let settled = false;
-
-      repositoryOrder.forEach((number) => {
-        const url = `${REPOSITORY_BASE}${number}${path}`;
-        const controller = new AbortController();
-        controllers.add(controller);
-        const timeout = window.setTimeout(
-          () => controller.abort(),
-          REQUEST_TIMEOUT_MS,
-        );
-
-        fetch(url, {
+      try {
+        const response = await fetch(url, {
           cache: "no-store",
           credentials: "omit",
           signal: controller.signal,
-        })
-          .then((response) => {
-            if (!response.ok) {
-              throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            }
-            return response.text();
-          })
-          .then((source) => {
-            if (!source.trim()) {
-              throw new Error("The shared source returned an empty file.");
-            }
-            return parse(source);
-          })
-          .then((data) => {
-            if (settled) return;
-            settled = true;
-            controllers.forEach((activeController) => {
-              if (activeController !== controller) activeController.abort();
-            });
-            resolve({
-              data,
-              repository: `Repository ${number}`,
-              repositoryNumber: number,
-            });
-          })
-          .catch((error) => {
-            if (settled) return;
-            failures.push(`Repository ${number}: ${error.message}`);
-            console.warn(`[Shared Data] ${failures[failures.length - 1]}`);
-            remaining -= 1;
-            if (remaining === 0) {
-              settled = true;
-              reject(
-                new Error(
-                  `All shared data repositories failed. ${failures.join("; ")}`,
-                ),
-              );
-            }
-          })
-          .finally(() => window.clearTimeout(timeout));
-      });
-    });
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const source = await response.text();
+        if (!source.trim()) {
+          throw new Error("The shared source returned an empty file.");
+        }
+
+        return {
+          data: parse(source),
+          repository: `Repository ${number}`,
+          repositoryNumber: number,
+        };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        failures.push(`Repository ${number}: ${message}`);
+        console.warn(`[Shared Data] ${failures[failures.length - 1]}`);
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    }
+
+    throw new Error(
+      `All shared data repositories failed. ${failures.join("; ")}`,
+    );
   }
 
   function isPortfolioProjectFolderName(name) {
@@ -500,7 +471,6 @@
           const result = await loadFromRepositories(
             `${projectPath}/project.json`,
             parsePortfolioProject,
-            directory.repositoryNumber,
           );
           return {
             project: result.data,

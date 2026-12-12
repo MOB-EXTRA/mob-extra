@@ -23,8 +23,9 @@ There is no package manager, framework build, or dependency-install step. To pre
 
 1. Open the repository root in an editor.
 2. Start a static HTTP server from the repository root (for example, VS Code Live Server or `python -m http.server 5500`).
-3. Generate the sitemap catalog, full-text search index, and static directory cards with `node scripts/sync-static-directories.js`.
-4. Open the server's URL in a browser and test both the root page and the `/pages/` routes.
+3. Generate canonical, search, and social-sharing metadata with `node scripts/sync-seo-metadata.js`.
+4. Generate the sitemap catalog, full-text search index, and static directory cards with `node scripts/sync-static-directories.js`.
+5. Open the server's URL in a browser and test both the root page and the `/pages/` routes.
 
 Use an HTTP server rather than opening files with `file://`. Shared navigation, JavaScript modules, sitemap discovery, and remote data requests rely on browser HTTP behavior. Static directory links are committed/generated into the HTML, so directory content remains available to crawlers and visitors without JavaScript; client-side code adds search filtering.
 
@@ -41,6 +42,7 @@ Use an HTTP server rather than opening files with `file://`. Shared navigation, 
 | `/pages/gaming/mlbb/redeem-codes/` | Shared-data MLBB redeem-code hub. |
 | `/pages/gaming/mlbb/ptb-hub/` | MLBB advanced-server information; no live source or download is currently claimed. |
 | `/pages/tools/` | Searchable directory of every published MOB EXTRA tool across all categories. |
+| `/pages/mob-extra-eng/` | Overview of the MOB EXTRA ENG construction workspace, with links to open its external tools. |
 | `/pages/web-dev/` | Static directory for web-development tools. |
 | `/pages/gaming/codm/ign-formatter/` | Client-side CODM name formatter. |
 | `/pages/web-dev/px-rem-converter/` | PX/REM converter, batch CSS converter, and `clamp()` helper. |
@@ -91,6 +93,7 @@ The website's public page catalog and route inventory are based on `sitemap.xml`
 │   └── *.html                         # About, contact, editorial, policies
 ├── scripts/
 │   ├── generate-shared-portfolio-project-index.js
+│   ├── sync-seo-metadata.js           # Generates canonical, search, and social metadata
 │   └── sync-static-directories.js     # Builds the site catalog and HTML card fallbacks
 └── .github/workflows/
     ├── update-shared-portfolio-project-index.yml
@@ -146,6 +149,10 @@ Paths to shared assets are relative to the HTML file, so a page nested more deep
 
 `scripts/sync-static-directories.js` reads the sitemap, extracts navigation metadata, writes `assets/data/site-catalog.json`, generates `assets/data/search-index.json` from every HTML page under `pages/` plus the homepage, and renders cards into marked directory sections. This full-text index includes standalone portfolio and legal pages even when they are not in the sitemap. The `/pages/tools/` directory automatically includes every sitemap-listed page with `nav-section="tools"`, regardless of its category or folder; the Web Development page remains scoped to `directory-category="web-dev"`. Homepage Gaming cards are selected by their `pages/gaming/` route, so tools and hubs in that folder appear there; pages marked `nav-section="tools"` also appear in Utilities. Gaming card artwork automatically uses the game name from its folder, with known display names for CODM and MLBB and a readable folder-name fallback for new games. New pages are discovered after they are added to the sitemap and given the standard navigation metadata. Run the script after changing routes or page metadata. The `sync-static-directories.yml` workflow runs on relevant pushes and manual dispatch, then commits generated output when it changes. Static cards are present in the HTML before JavaScript runs; search is progressive enhancement only.
 
+### Search and social metadata
+
+Every public HTML page should have a unique title and a useful description in its initial HTML. Run `node scripts/sync-seo-metadata.js` after adding a page or changing its title, description, route, or the site's canonical base URL. It adds canonical URLs, rich Google preview directives, Open Graph tags, and large-image Twitter card tags using the branded `assets/img/social-preview.jpg`. Keep titles under 60 characters and descriptions between 70 and 160 characters; the generator reports pages outside those limits. The custom `404.html` remains `noindex` and intentionally has no canonical URL. The homepage also contains the site's Organization and WebSite structured data.
+
 Directory and navigation entries are sourced from pages listed in `sitemap.xml`; their page metadata supplies labels and descriptions. The More dropdown automatically includes sitemap-listed pages marked `nav-section="more"` unless the destination already has a top-level navigation link. Typical fields include:
 
 ```html
@@ -176,7 +183,7 @@ https://mob-extra.github.io/MOBEXTRA.github.shared-data-repo.2/
 https://mob-extra.github.io/MOBEXTRA.github.shared-data-repo.3/
 ```
 
-The browser-side client is `assets/js/server/shared-data.js`. It coordinates mirror requests, timeout/failover behavior, parsing, validation, and portfolio project loading. Its public interface is exposed as `window.MobExtraDataClient`:
+The browser-side client is `assets/js/server/shared-data.js`. It coordinates mirror requests, timeout/failover behavior, parsing, validation, and portfolio project loading. Every shared file is requested sequentially from repository 1, then repository 2 only if repository 1 fails, and repository 3 only if both earlier repositories fail. Each attempt times out after six seconds. Shared files and the local portfolio index bypass the browser HTTP cache on every visit so the browser requests current data; GitHub Pages/CDN propagation can still delay newly published changes. Its public interface is exposed as `window.MobExtraDataClient`:
 
 - `loadRedeemCodes(game)` loads CODM or MLBB redeem-code source data.
 - `loadTestServer()` loads CODM test-server configuration.
@@ -186,7 +193,7 @@ Page-specific code should call this client rather than build its own mirror URLs
 
 The client uses a generated static folder/image index at `assets/data/shared-portfolio-project-index.json`. The generator reads file listings supplied by Git, not repository blobs or browser-side GitHub API calls. The scheduled/manual GitHub Actions workflow in `.github/workflows/update-shared-portfolio-project-index.yml` refreshes the index every 15 minutes and on manual dispatch. The workflow clones each mirror, lists its portfolio tree, runs the Node script, and commits the index only if it changed.
 
-To change shared repository hosts, mirror ordering, timeouts, source parsers, or data validation, update `assets/js/server/shared-data.js`. To change how the static portfolio index is generated, update the script and its workflow together.
+To change shared repository hosts, mirror ordering, timeouts, source parsers, or data validation, update `assets/js/server/shared-data.js`. Tests for primary-first access and fallback ordering are in `tests/shared-data.test.js`. To change how the static portfolio index is generated, update the script and its workflow together.
 
 Remote portfolio `project.json` records are validated before display. Required fields currently include `slug`, `type`, `title`, `description`, `status`, `area.value`, `area.unit`, `location`, `budget.display`, `completed` (`YYYY-MM`), a non-empty `scope` string array, `qualityAssurance`, `coverImage`, and a non-empty `images` filename array that contains the cover image. Image values are filenames (not paths); the project images are resolved against the shared repository's project folder.
 
@@ -237,7 +244,7 @@ The catalog uses the current page and sitemap metadata to choose a default categ
 
 1. Create the page under the appropriate category, such as `pages/web-dev/` or `pages/gaming/`.
 2. Reuse the common shell placeholders and load `components.js` and `site.js` with correct relative paths.
-3. Add the page URL to `sitemap.xml` and provide `nav-section`, `nav-label`, and `nav-description` metadata.
+3. Add a unique title, a 70–160 character description, the page URL to `sitemap.xml`, and any `nav-section`, `nav-label`, and `nav-description` metadata; run `node scripts/sync-seo-metadata.js`.
 4. Link shared styles from `assets/css/` and put page-specific behavior in `assets/js/pages/` when it is reusable or substantial.
 5. For a tool or hub review category, add `review-feature` or `review-category` metadata only when the automatic page context should be overridden. Use `data-review-primary` to identify a custom primary content element for compact review placement.
 6. For a data-driven redeem hub, mark its root with `data-code-hub="<game>"`, load `assets/js/server/shared-data.js`, and load `assets/js/pages/redeem-hub.js`. Supported games must also be configured in the shared adapter and the page module.
@@ -246,7 +253,7 @@ The catalog uses the current page and sitemap metadata to choose a default categ
 ### Add a portfolio
 
 1. Place it in `pages/portfolio/team/<slug>/` or `pages/portfolio/community/<slug>/`.
-2. Add its entry URL to `sitemap.xml`.
+2. Add its entry URL to `sitemap.xml` and give the page a unique title and 70–160 character description.
 3. Set `nav-section="more"`, `nav-label`, `nav-description`, and `portfolio-group`. Add `directory-title`, `directory-kicker`, and the appropriate `directory-image`, `directory-image-webp`, `directory-image-alt`, `directory-logo`, and `directory-logo-alt` metadata when the showcase should use artwork.
 4. Keep portfolio CSS, JavaScript, and images under that portfolio's own `assets/` directory.
 5. If it is owner-managed and approved for reviews, add `review-enabled="true"` and load the shared review bootstrap on each standalone HTML page. Third-party/community portfolios do not automatically receive review widgets.
@@ -259,7 +266,7 @@ The shared portfolio showcase at the home page and portfolio directory is render
 1. Add its repository folder mapping and source parser to `assets/js/server/shared-data.js`.
 2. Add the game's display name/default region and data handling to `assets/js/pages/redeem-hub.js`.
 3. Add a page with the `data-code-hub` value matching the adapter key and use the shared redeem-hub styles/markup patterns.
-4. Add the page metadata and URL to `sitemap.xml`.
+4. Add a unique title, a 70–160 character description, and the page URL to `sitemap.xml`; run `node scripts/sync-seo-metadata.js` to generate canonical and social tags.
 5. Add or update directory/homepage links only where the presentation is intentionally curated; sitemap-driven catalogs should not need a separate list.
 
 ### Update branding, contact, or promotions
@@ -267,7 +274,7 @@ The shared portfolio showcase at the home page and portfolio directory is render
 - Update common color/type tokens in `assets/css/tokens.css`, not scattered copies of the shared palette.
 - Update site email and view-counter settings in `assets/js/site-config.js`.
 - Update first-party promotion copy, destination, keywords, or enabled state in `assets/ads/config.json`; loader and CSS are in `assets/ads/`.
-- Update sitemap and `robots.txt` if the canonical deployment domain or project path changes. Review page canonical/SEO metadata when moving routes.
+- Update the first site URL in `sitemap.xml` and `robots.txt` if the canonical deployment domain or project path changes, then run `node scripts/sync-seo-metadata.js` to refresh canonical and social URLs.
 
 ## Validation and deployment
 
@@ -279,6 +286,7 @@ There is currently no npm manifest, build step, or repository test runner. At mi
 4. Regenerate and verify sitemap-derived HTML/catalog output:
 
    ```sh
+   node scripts/sync-seo-metadata.js
    node scripts/sync-static-directories.js
    ```
 
@@ -289,7 +297,7 @@ There is currently no npm manifest, build step, or repository test runner. At mi
    node --check assets/js/server/shared-data.js
    ```
 
-6. For shared-data changes, test successful loading and mirror/data failure states. For review changes, verify the form, feed, category selection, and Firebase rules in the intended Firebase project.
+6. For shared-data changes, run `node --test tests/shared-data.test.js` and verify successful loading and mirror/data failure states. For review changes, verify the form, feed, category selection, and Firebase rules in the intended Firebase project.
 7. For portfolio index generator changes, run the GitHub Actions workflow or run the generator with one file listing per shared-data repository:
 
    ```sh

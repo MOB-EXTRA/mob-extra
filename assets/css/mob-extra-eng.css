@@ -1,0 +1,189 @@
+.page-hero .button {
+  margin-top: 12px;
+}
+
+.eng-page-content .content-grid {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+}
+
+.eng-page-content .content-card,
+.eng-page-content .side-card {
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+}
+
+.eng-page-content .content-card {
+  padding: clamp(20px, 3vw, 30px);
+}
+
+.eng-page-content .content-card > p:first-of-type {
+  max-width: 720px;
+}
+
+.eng-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.eng-tool-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--panel2) 58%, transparent);
+}
+
+.eng-tool-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 16px;
+  place-items: center;
+  border: 1px solid var(--lime-border);
+  border-radius: 10px;
+  background: var(--lime-soft);
+  color: var(--lime);
+}
+
+.eng-tool-label {
+  color: var(--muted);
+  font: 500 9px/1.5 var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.eng-tool-card h3 {
+  margin: 6px 0;
+  color: var(--ink);
+  font: 650 16px/1.35 var(--display);
+}
+
+.eng-tool-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.eng-workflow-list {
+  display: grid;
+  gap: 0;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: eng-step;
+}
+
+.eng-workflow-list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 0 0 22px;
+  counter-increment: eng-step;
+}
+
+.eng-workflow-list li:not(:last-child)::after {
+  position: absolute;
+  top: 38px;
+  bottom: 0;
+  left: 18px;
+  width: 1px;
+  background: var(--line-strong);
+  content: "";
+}
+
+.eng-workflow-list li::before {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--lime-border);
+  border-radius: 50%;
+  background: var(--lime-soft);
+  color: var(--lime);
+  content: counter(eng-step, decimal-leading-zero);
+  font: 500 10px var(--mono);
+}
+
+.eng-workflow-list h3 {
+  margin: 1px 0 4px;
+  color: var(--ink);
+  font: 650 14px/1.45 var(--display);
+}
+
+.eng-workflow-list p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.eng-external-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 4px 0 0 !important;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 11px !important;
+}
+
+.eng-external-note i {
+  flex: 0 0 auto;
+  margin-top: 4px;
+  color: var(--lime);
+}
+
+.eng-page-content .side-card {
+  padding: 22px;
+}
+
+.eng-page-content .side-card h3 {
+  margin-top: 22px;
+}
+
+.eng-page-content .side-card p {
+  margin-bottom: 0;
+}
+
+.page-hero .button:focus-visible,
+.eng-page-content a:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .eng-page-content .content-grid {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 700px) {
+  .eng-page-content .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eng-tool-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .eng-tool-card {
+    padding: 16px;
+  }
+
+  .eng-page-content .side-card {
+    padding: 20px;
+  }
+}
+
+@supports not (background: color-mix(in srgb, white, black)) {
+  .eng-tool-card {
+    background: var(--panel2);
+  }
+}

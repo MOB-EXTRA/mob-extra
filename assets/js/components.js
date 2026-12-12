@@ -331,6 +331,33 @@
           if (pagePath === currentPath || (isPortfolioIndex(pagePath) && isPortfolioIndex(currentPath))) link.setAttribute("aria-current", "page");
           group.append(link);
         });
+        if (section === "tools") {
+          const divider = document.createElement("span");
+          divider.className = "nav-menu-divider";
+          divider.setAttribute("aria-hidden", "true");
+          group.append(divider);
+
+          [
+            ["BOQ Estimator", "boq"],
+            ["Schedule of Values", "swa"],
+            ["Progress Billing", "progress-billing"],
+            ["Tool Crib", "tool-crib"],
+          ].forEach(([label, toolPath]) => {
+            const link = document.createElement("a");
+            link.href = `https://mob-extra-eng.freedev.app/public/tools/${toolPath}/`;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.setAttribute(
+              "aria-label",
+              `${label} on MOB EXTRA ENG (opens in a new tab)`,
+            );
+            const icon = document.createElement("i");
+            icon.className = "fa-solid fa-arrow-up-right-from-square";
+            icon.setAttribute("aria-hidden", "true");
+            link.append(document.createTextNode(`${label} `), icon);
+            group.append(link);
+          });
+        }
       }
       renderTicker(catalog);
       window.dispatchEvent(new CustomEvent("sitecatalogready", { detail: catalog }));
