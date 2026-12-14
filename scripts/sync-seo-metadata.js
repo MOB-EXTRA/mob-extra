@@ -29,6 +29,10 @@ const pageOverrides = {
     description:
       "Learn how to access the MLBB Advanced Server, check eligibility, find TapTap beta availability, and understand Vanguard Coins and common questions.",
   },
+  "pages/mob-extra-eng/index.html": {
+    description:
+      "Explore MOB EXTRA ENG, a construction workspace for BOQ estimating, schedules of values, progress billing, tool inventory, and petty-cash ledgers.",
+  },
   "pages/portfolio/team/carl/index.html": {
     description:
       "Meet civil engineer Carl Vincent Cagatin, with 7+ years of experience in construction operations, site coordination, safety, and structural engineering.",

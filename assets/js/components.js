@@ -342,6 +342,7 @@
             ["Schedule of Values", "swa"],
             ["Progress Billing", "progress-billing"],
             ["Tool Crib", "tool-crib"],
+            ["Petty Cash & Ledger", "petty-cash-ledger"],
           ].forEach(([label, toolPath]) => {
             const link = document.createElement("a");
             link.href = `https://mob-extra-eng.freedev.app/public/tools/${toolPath}/`;

@@ -67,6 +67,21 @@
   line-height: 1.7;
 }
 
+.eng-tool-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--lime);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.eng-tool-link:hover {
+  color: var(--lime-strong);
+}
+
 .eng-workflow-list {
   display: grid;
   gap: 0;
