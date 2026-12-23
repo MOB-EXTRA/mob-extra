@@ -187,9 +187,10 @@ The browser-side client is `assets/js/server/shared-data.js`. It coordinates mir
 
 - `loadRedeemCodes(game)` loads CODM or MLBB redeem-code source data.
 - `loadTestServer()` loads CODM test-server configuration.
+- `loadGarenaTestServer()` loads Garena APK links and obtains the verification code/source from the shared Global CODM `codm-config.js`.
 - `loadPortfolioProjects(ownerId)` reads a portfolio owner's indexed project folders, validates their `project.json` files, and returns project records and image URLs.
 
-Page-specific code should call this client rather than build its own mirror URLs or fallback logic. The currently supported source paths are `codm-redeem-code/redeem-codes.js`, `mlbb-redeem-code/redeem-codes.js`, and `codm-test-server/codm-config.js`. Portfolio project data follows `portfolio/<owner-id>/project/<folder>/project.json`.
+Page-specific code should call this client rather than build its own mirror URLs or fallback logic. The currently supported source paths are `codm-redeem-code/redeem-codes.js`, `mlbb-redeem-code/redeem-codes.js`, `codm-test-server/codm-config.js`, and `codm-test-server/garena-download-links.js`. Portfolio project data follows `portfolio/<owner-id>/project/<folder>/project.json`. Garena download loading requests the Garena mirror file first and fetches the verification code/source from the shared Global `codm-config.js` so both regions use the same access code.
 
 The client uses a generated static folder/image index at `assets/data/shared-portfolio-project-index.json`. The generator reads file listings supplied by Git, not repository blobs or browser-side GitHub API calls. The scheduled/manual GitHub Actions workflow in `.github/workflows/update-shared-portfolio-project-index.yml` refreshes the index every 15 minutes and on manual dispatch. The workflow clones each mirror, lists its portfolio tree, runs the Node script, and commits the index only if it changed.
 

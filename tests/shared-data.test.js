@@ -9,6 +9,37 @@ const source = fs.readFileSync(
   "utf8",
 );
 const redeemCodesSource = "const redeemCodesData = `r-code: test-code`;";
+const garenaSource = `
+const garenaDownloadLinks = {
+  region: "Garena",
+  platform: "Android",
+  lastUpdated: "December 23, 2026",
+  links: [
+    {
+      device: "Android (32-bit)",
+      url: "https://dl.codm.cdn.garenanow.com/codm/test-armv7.apk"
+    },
+    {
+      device: "Android (64-bit)",
+      url: "https://dl.codm.cdn.garenanow.com/codm/test-arm64.apk"
+    }
+  ]
+};
+`;
+const globalTestServerSource = `
+const testServerData = {
+  status: 0,
+  lastUpdated: "December 23, 2026",
+  updateDescription: "Test",
+  season: "Test",
+  releaseDate: "December 23, 2026",
+  links: []
+};
+const notARobot = {
+  code: "0822896",
+  codeSource: "https://youtu.be/oRoUVGgtEpQ"
+};
+`;
 const projectData = JSON.stringify({
   slug: "test-project",
   type: "residential",
@@ -167,4 +198,57 @@ test("portfolio records also start at repository 1 regardless of index metadata"
     [1],
   );
   assert.ok(requests.every(({ cache }) => cache === "no-store"));
+});
+
+test("Garena downloads use repository 1 and the Global verification code", async () => {
+  const { client, requests } = createClient((url) =>
+    url.includes("garena-download-links.js")
+      ? response(garenaSource)
+      : response(globalTestServerSource),
+  );
+
+  const result = await client.loadGarenaTestServer();
+
+  assert.equal(result.garenaRepository, 1);
+  assert.equal(result.verificationRepository, 1);
+  assert.equal(result.data.garenaDownloadLinks.region, "Garena");
+  assert.equal(result.data.garenaDownloadLinks.links.length, 2);
+  assert.equal(result.data.verification.code, "0822896");
+  assert.equal(
+    result.data.verification.codeSource,
+    "https://youtu.be/oRoUVGgtEpQ",
+  );
+  assert.deepEqual(
+    requests.map(({ url }) => {
+      if (url.includes("garena-download-links.js")) return "garena";
+      return "global";
+    }),
+    ["garena", "global"],
+  );
+});
+
+test("Garena download loading falls back independently for its links", async () => {
+  const { client, requests } = createClient((url) => {
+    if (url.includes("garena-download-links.js")) {
+      return repositoryNumber(url) === 1
+        ? response("", 503)
+        : repositoryNumber(url) === 2
+          ? response(garenaSource)
+          : response("", 503);
+    }
+    return response(globalTestServerSource);
+  });
+
+  const result = await client.loadGarenaTestServer();
+
+  assert.equal(result.garenaRepository, 2);
+  assert.equal(result.verificationRepository, 1);
+  assert.deepEqual(
+    requests.map(({ url }) =>
+      url.includes("garena-download-links.js")
+        ? `garena-${repositoryNumber(url)}`
+        : "global-1",
+    ),
+    ["garena-1", "garena-2", "global-1"],
+  );
 });

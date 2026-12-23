@@ -17,6 +17,7 @@
     redeemCodes: (game) =>
       `/${REDEEM_CODE_GAMES[game]}/redeem-codes.js`,
     testServer: "/codm-test-server/codm-config.js",
+    garenaTestServer: "/codm-test-server/garena-download-links.js",
   };
 
   function stripComments(source) {
@@ -178,6 +179,33 @@
       throw new Error("The shared source contains invalid test-server data.");
     }
     return { testServerData, notARobot };
+  }
+
+  function parseGarenaTestServer(source) {
+    const garenaDownloadLinks = readAssignmentObject(
+      source,
+      "garenaDownloadLinks",
+    );
+    if (
+      !garenaDownloadLinks ||
+      typeof garenaDownloadLinks !== "object" ||
+      garenaDownloadLinks.region !== "Garena" ||
+      !Array.isArray(garenaDownloadLinks.links)
+    ) {
+      throw new Error("The shared Garena source has invalid download data.");
+    }
+    if (
+      !garenaDownloadLinks.links.every(
+        (link) =>
+          typeof link.device === "string" &&
+          /^https:\/\/dl\.codm\.cdn\.garenanow\.com\//.test(link.url),
+      )
+    ) {
+      throw new Error(
+        "The shared Garena source contains invalid download links.",
+      );
+    }
+    return garenaDownloadLinks;
   }
 
   function parsePortfolioProject(source) {
@@ -457,6 +485,26 @@
     return loadFromRepositories(DATA_FILES.testServer, parseTestServer);
   }
 
+  async function loadGarenaTestServer() {
+    const garenaResult = await loadFromRepositories(
+      DATA_FILES.garenaTestServer,
+      parseGarenaTestServer,
+    );
+    const globalResult = await loadFromRepositories(
+      DATA_FILES.testServer,
+      parseTestServer,
+    );
+    return {
+      data: {
+        garenaDownloadLinks: garenaResult.data,
+        testServerData: globalResult.data.testServerData,
+        verification: globalResult.data.notARobot,
+      },
+      garenaRepository: garenaResult.repositoryNumber,
+      verificationRepository: globalResult.repositoryNumber,
+    };
+  }
+
   async function loadPortfolioProjects(ownerId) {
     const owner = String(ownerId || "").trim();
     if (!/^[a-z0-9][a-z0-9-]*$/i.test(owner)) {
@@ -511,6 +559,7 @@
   window.MobExtraDataClient = Object.freeze({
     loadRedeemCodes,
     loadTestServer,
+    loadGarenaTestServer,
     loadPortfolioProjects,
   });
 })();

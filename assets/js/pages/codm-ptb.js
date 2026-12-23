@@ -10,11 +10,35 @@
       return Promise.reject(new Error('Shared test server status helper is not loaded.'));
     }
 
-    return window.MobExtraDataClient.loadTestServer().then(({ data, repositoryNumber }) => {
-      const source = data.testServerData;
-      const statusInfo = window.MobExtraTestServerStatus.resolve(source.status, source.releaseDate);
+    const garenaMode = root.dataset.ptbRegion === 'garena';
+    const load = garenaMode
+      ? window.MobExtraDataClient.loadGarenaTestServer()
+      : window.MobExtraDataClient.loadTestServer();
+
+    return load.then((result) => {
+      const data = result.data;
+      const source = garenaMode
+        ? {
+            lastUpdated: data.garenaDownloadLinks.lastUpdated,
+            season: 'Garena CODM test build',
+            updateDescription: 'Garena-specific Android test-build download links. Availability and build compatibility are controlled by Garena.',
+            links: data.garenaDownloadLinks.links,
+          }
+        : data.testServerData;
+      const statusInfo = garenaMode
+        ? {
+            isOpen: null,
+            mode: 'garena',
+            label: 'GARENA · AVAILABILITY UNCONFIRMED',
+            noticeTitle: 'Garena availability is not confirmed',
+            notice:
+              'The Garena source provides the package links and update date. It does not provide a live test-server status or Global build release date.',
+          }
+        : window.MobExtraTestServerStatus.resolve(source.status, source.releaseDate);
       return {
+        garenaMode,
         data: {
+          garenaMode,
           isOpen: statusInfo.isOpen,
           statusInfo,
           lastUpdated: source.lastUpdated || '',
@@ -25,12 +49,14 @@
             platform: link.device || '',
             url: link.url || ''
           })).filter(link => link.platform && /^https:\/\//.test(link.url)) : [],
-          verification: data.notARobot ? {
-            code: String(data.notARobot.code || ''),
-            source: data.notARobot.codeSource || ''
+          verification: (garenaMode ? data.verification : data.notARobot) ? {
+            code: String((garenaMode ? data.verification.code : data.notARobot.code) || ''),
+            source: (garenaMode ? data.verification.codeSource : data.notARobot.codeSource) || ''
           } : null
         },
-        repository: repositoryNumber
+        repository: garenaMode
+          ? `Garena ${result.garenaRepository} / Global verification ${result.verificationRepository}`
+          : result.repositoryNumber
       };
     });
   }
@@ -49,7 +75,7 @@
     root.append(element('span', 'small-label', `TEST BUILD STATUS · REPOSITORY ${repository}`));
 
     const status = element('div', `ptb-status is-${data.statusInfo.mode}`, data.statusInfo.label);
-    status.prepend(element('span', `ptb-status-dot${data.isOpen ? ' is-open' : ''}`));
+    status.prepend(element('span', `ptb-status-dot${data.isOpen === true ? ' is-open' : ''}`));
     root.append(status, element('h2', '', data.season || 'CODM public test build'));
 
     if (data.description) root.append(element('p', '', data.description));
@@ -78,9 +104,11 @@
 
     if (!data.links.length) {
       downloadGrid.remove();
-      root.append(element('p', 'ptb-closed-note', data.isOpen
-        ? 'This test build is shown as live based on its release date, but the shared source has no valid download links yet.'
-        : data.statusInfo.mode === 'stale'
+      root.append(element('p', 'ptb-closed-note', data.statusInfo.mode === 'garena'
+        ? 'The Garena shared source has no valid download links yet.'
+        : data.isOpen
+          ? 'This test build is shown as live based on its release date, but the shared source has no valid download links yet.'
+          : data.statusInfo.mode === 'stale'
           ? 'The release date is more than 7 days old and the test server might be closed. No active download links are currently available.'
           : 'The shared source has no valid download links for the reported test server status.'));
       return;
@@ -184,9 +212,11 @@
           feedback.textContent = 'Please confirm the test build notes before continuing.';
           return;
         }
-        feedback.textContent = data.isOpen
-          ? 'Links unlocked.'
-          : 'Verification complete. The test is currently closed; these links may not work until the publisher reopens it.';
+        feedback.textContent = data.statusInfo.mode === 'garena'
+          ? 'Links unlocked. Garena availability is unconfirmed; check the publisher before installing.'
+          : data.isOpen
+            ? 'Links unlocked.'
+            : 'Verification complete. The test is currently closed; these links may not work until the publisher reopens it.';
         downloadGrid.classList.remove('is-locked');
         window.MobExtraVerificationGuard.setLocked(false);
         countdown.destroy();
@@ -219,9 +249,11 @@
           ? 'Test server might be closed'
           : data.statusInfo.mode === 'recent'
             ? 'Live status is estimated'
-            : data.isOpen
-              ? 'Source reports the test build open'
-              : 'Source reports testing closed')
+            : data.statusInfo.mode === 'garena'
+              ? 'Garena availability is unconfirmed'
+              : data.isOpen
+                ? 'Source reports the test build open'
+                : 'Source reports testing closed')
       );
       availabilityHeading.append(availabilityIcon, availabilityTitle);
       availability.append(availabilityHeading);
@@ -229,9 +261,11 @@
         ? 'The configured release date is over 7 days old. Testing may have ended; check official CODM announcements for current availability.'
         : data.statusInfo.mode === 'recent'
           ? 'The one-week live estimate starts from the release date. It does not confirm current sign-in or game-server access.'
-          : data.isOpen
-            ? 'The community source reports the build as open, but this page cannot verify actual server access.'
-            : 'The community source reports testing as closed. Check official announcements for the latest information.';
+          : data.statusInfo.mode === 'garena'
+            ? 'The Garena file provides download links and an update date, but no real-time server status or Garena build release date. Check Garena’s official channels before downloading.'
+            : data.isOpen
+              ? 'The community source reports the build as open, but this page cannot verify actual server access.'
+              : 'The community source reports testing as closed. Check official announcements for the latest information.';
       availability.append(element('p', '', availabilityMessage));
 
       const safetyNote = element('div', 'ptb-availability-safety');
@@ -239,18 +273,22 @@
         element('strong', '', 'DOWNLOAD NOTE'),
         element('p', '', data.statusInfo.mode === 'stale'
           ? 'The test server might be closed because the release date is more than 7 days old. Confirm its current status through official CODM announcements before downloading; waiting may be safer.'
-          : data.isOpen
-            ? 'Before downloading, check that the package is linked by the publisher and is compatible with your device.'
-            : 'The shared source reports testing as closed. Check official publisher announcements before downloading or installing anything.')
+          : data.statusInfo.mode === 'garena'
+            ? 'Before downloading, confirm the Garena test is active and the package matches your Android architecture. Only use a source you trust.'
+            : data.isOpen
+              ? 'Before downloading, check that the package is linked by the publisher and is compatible with your device.'
+              : 'The shared source reports testing as closed. Check official publisher announcements before downloading or installing anything.')
       );
       availability.append(safetyNote);
 
       const availabilityNote = element('div', 'ptb-availability-note');
-      const noteIcon = element('i', data.isOpen ? 'fa-solid fa-circle-info' : 'fa-solid fa-bell');
+      const noteIcon = element('i', data.statusInfo.mode === 'garena' || data.isOpen ? 'fa-solid fa-circle-info' : 'fa-solid fa-bell');
       noteIcon.setAttribute('aria-hidden', 'true');
-      availabilityNote.append(noteIcon, document.createTextNode(data.isOpen
-        ? 'Only install a package that matches your device and comes from a source you trust.'
-        : 'Wait for a new publisher announcement. This hub updates when its community sources publish new links.'));
+      availabilityNote.append(noteIcon, document.createTextNode(data.statusInfo.mode === 'garena'
+        ? 'Only install a package that matches your Android device and comes from an official or trusted source.'
+        : data.isOpen
+          ? 'Only install a package that matches your device and comes from a source you trust.'
+          : 'Wait for a new publisher announcement. This hub updates when its community sources publish new links.'));
 
       const sourceDisclaimer = element('section', 'ptb-source-disclaimer');
       sourceDisclaimer.id = 'ptb-link-disclaimer';
@@ -258,21 +296,35 @@
       const sourceDisclaimerTitle = element('h3', '', 'Source, credit & disclaimer');
       sourceDisclaimerTitle.id = 'ptb-source-disclaimer-title';
       const sourceDisclaimerText = element('p');
-      const redditSource = element('a', '', "Call of Duty: Mobile's official Reddit profile");
-      redditSource.href = 'https://www.reddit.com/user/COD_Mobile_Official/submitted/';
-      redditSource.target = '_blank';
-      redditSource.rel = 'noopener noreferrer';
-      sourceDisclaimerText.append(
-        document.createTextNode('Source credit: Public test-build links are referenced from posts on '),
-        redditSource,
-        document.createTextNode('. Check the original post for current availability. MOB EXTRA does not host or modify the linked downloads.')
-      );
+      if (data.garenaMode) {
+        sourceDisclaimerText.append(
+          document.createTextNode('Source credit: Garena-specific 32-bit and 64-bit package links are loaded from the shared Garena CDN source. MOB EXTRA does not host or modify the linked APK files.'),
+        );
+      } else {
+        const redditSource = element('a', '', "Call of Duty: Mobile's official Reddit profile");
+        redditSource.href = 'https://www.reddit.com/user/COD_Mobile_Official/submitted/';
+        redditSource.target = '_blank';
+        redditSource.rel = 'noopener noreferrer';
+        sourceDisclaimerText.append(
+          document.createTextNode('Source credit: Public test-build links are referenced from posts on '),
+          redditSource,
+          document.createTextNode('. Check the original post for current availability. MOB EXTRA does not host or modify the linked downloads.')
+        );
+      }
       const disclaimerDetails = element('ul', 'ptb-source-disclaimer-list');
-      [
+      const garenaDisclaimerDetails = [
+        'MOB EXTRA is an independent resource and is not affiliated with or endorsed by Garena, Activision, Call of Duty, TiMi, or Tencent. Their names and marks belong to their respective owners.',
+        'Garena test periods, links, eligibility, and device compatibility can change. We cannot guarantee that a test is open, a link will work, or a package will work with your device.',
+        "Review Garena's official source and terms before using an external link. Only install files from a source you trust, and proceed with downloads and installation at your own discretion.",
+      ];
+      const globalDisclaimerDetails = [
         'MOB EXTRA is an independent resource and is not affiliated with or endorsed by Activision, Call of Duty, or Reddit. Their names and marks belong to their respective owners.',
         'Test periods, links, eligibility, and device compatibility can change. We cannot guarantee that a test is open, a link will work, or a package will work with your device.',
         "Review the publisher's original post and terms before using an external link. Only install files from a source you trust, and proceed with downloads and installation at your own discretion.",
-      ].forEach(detail => disclaimerDetails.append(element('li', '', detail)));
+      ];
+      (data.garenaMode ? garenaDisclaimerDetails : globalDisclaimerDetails).forEach(
+        detail => disclaimerDetails.append(element('li', '', detail)),
+      );
       sourceDisclaimer.append(
         sourceDisclaimerTitle,
         sourceDisclaimerText,

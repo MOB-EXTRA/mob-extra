@@ -24,6 +24,16 @@ const pageOverrides = {
     description:
       "Track Call of Duty: Mobile redeem codes for Global and Garena, with UID lookup, redemption steps, eligibility details, FAQs, and troubleshooting.",
   },
+  "pages/gaming/codm/ptb-hub/index.html": {
+    title: "Global CODM Public Test Build Hub | MOB EXTRA",
+    description:
+      "Global CODM public test build guide: understand availability, Android and iOS requirements, installation steps, and how MOB EXTRA sources community links.",
+  },
+  "pages/gaming/codm/garena-ptb-hub/index.html": {
+    title: "Garena CODM Test Server Downloads | MOB EXTRA",
+    description:
+      "Find Garena CODM test-server download links for Android, with 32-bit and 64-bit package details, shared verification, and installation safety guidance.",
+  },
   "pages/gaming/mlbb/ptb-hub/index.html": {
     title: "MLBB Advanced Server Guide | MOB EXTRA",
     description:
