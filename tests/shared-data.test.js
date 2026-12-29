@@ -8,7 +8,12 @@ const source = fs.readFileSync(
   path.join(__dirname, "..", "assets", "js", "server", "shared-data.js"),
   "utf8",
 );
-const redeemCodesSource = "const redeemCodesData = `r-code: test-code`;";
+const redeemCodesSource = `const redeemCodesData = [{
+  "r-code": "test-code",
+  "description": "Test reward",
+  "version": "Global",
+  "data-added": "Dec 29, 2026"
+}];`;
 const garenaSource = `
 const garenaDownloadLinks = {
   region: "Garena",
@@ -119,15 +124,20 @@ test("re-fetches repository 1 for each data load", async () => {
   const { client, requests } = createClient(() => {
     version += 1;
     return response(
-      "const redeemCodesData = `r-code: version-" + version + "`;",
+      `const redeemCodesData = [{
+        "r-code": "version-${version}",
+        "description": "Test reward",
+        "version": "Global",
+        "data-added": "Dec 29, 2026"
+      }];`,
     );
   });
 
   const first = await client.loadRedeemCodes("codm");
   const second = await client.loadRedeemCodes("codm");
 
-  assert.equal(first.data, "r-code: version-1");
-  assert.equal(second.data, "r-code: version-2");
+  assert.equal(first.data[0]["r-code"], "version-1");
+  assert.equal(second.data[0]["r-code"], "version-2");
   assert.deepEqual(requests.map(({ url }) => repositoryNumber(url)), [1, 1]);
 });
 

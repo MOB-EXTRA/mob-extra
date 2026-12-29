@@ -159,12 +159,34 @@
 
   function parseRedeemCodes(source) {
     const match = source.match(
-      /\b(?:const|let|var)\s+redeemCodesData\s*=\s*`([\s\S]*?)`\s*;/,
+      /\b(?:const|let|var)\s+redeemCodesData\s*=\s*(\[[\s\S]*?\])\s*;/,
     );
-    if (!match || !/^\s*r-code\s*:/im.test(match[1])) {
+    if (!match) {
       throw new Error("The shared source contains no redeem-code data.");
     }
-    return match[1];
+
+    let entries;
+    try {
+      entries = JSON.parse(match[1]);
+    } catch (error) {
+      throw new Error(`The shared redeem-code data is invalid: ${error.message}`);
+    }
+
+    if (
+      !Array.isArray(entries) ||
+      !entries.every(
+        (entry) =>
+          entry &&
+          typeof entry["r-code"] === "string" &&
+          typeof entry.description === "string" &&
+          typeof entry.version === "string" &&
+          typeof entry["data-added"] === "string",
+      )
+    ) {
+      throw new Error("The shared redeem-code data has an invalid entry.");
+    }
+
+    return entries;
   }
 
   function parseTestServer(source) {

@@ -99,6 +99,16 @@
   // ==================================================
 
   function parseSource(sourceText) {
+    if (Array.isArray(sourceText)) {
+      return sourceText.map((entry) => ({
+        code: entry["r-code"],
+        description: entry.description,
+        region: entry.version || config.defaultRegion,
+        added: entry["data-added"] || "Date not listed",
+        locked: Boolean(entry.locked),
+      }));
+    }
+
     if (typeof sourceText !== "string" || !/^\s*r-code\s*:/im.test(sourceText)) {
       throw new Error("No redeem code data found in source.");
     }
@@ -123,6 +133,7 @@
 
       entries.push({
         code: code.trim(),
+        description: "",
         region: region.trim(),
         added: added.trim(),
         locked,
@@ -165,7 +176,8 @@
         !query ||
         item.code.toLowerCase().includes(query) ||
         item.region.toLowerCase().includes(query) ||
-        item.added.toLowerCase().includes(query);
+        item.added.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query);
 
       return matchesRegion && matchesSearch;
     });
@@ -257,6 +269,7 @@
               · Added ${escapeHTML(item.added)}
               ${item.locked ? " · See source" : ""}
             </span>
+            ${item.description ? `<small>${escapeHTML(item.description)}</small>` : ""}
 
           </div>
 

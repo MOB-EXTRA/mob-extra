@@ -81,14 +81,29 @@ document.addEventListener("DOMContentLoaded", () => {
   // =================================================================
   // 4. DATA PARSER FUNCTION (Supports Explicit Lock Flag)
   // =================================================================
-  function parseRedeemCodesData(dataString) {
-    if (typeof dataString !== "string") return [];
+  function parseRedeemCodesData(data) {
+    if (Array.isArray(data)) {
+      return data
+        .filter(item => item && typeof item["r-code"] === "string")
+        .map(item => ({
+          code: item["r-code"].trim(),
+          description: item.description || "",
+          version: item.version || "Unknown",
+          date: item["data-added"] || "Not available",
+          timestamp: new Date(item["data-added"] || "").getTime() || 0,
+          locked: Boolean(item.locked)
+        }))
+        .sort((a, b) => b.timestamp - a.timestamp);
+    }
+
+    if (typeof data !== "string") return [];
     
-    const entries = dataString.trim().split(/\n\s*\n/);
+    const entries = data.trim().split(/\n\s*\n/);
     const result = [];
 
     entries.forEach(entry => {
       const codeMatch = entry.match(/r-code:\s*([^\n]+)/i);
+      const descriptionMatch = entry.match(/description:\s*([^\n]+)/i);
       const versionMatch = entry.match(/version:\s*([^\n]+)/i);
       const dateMatch = entry.match(/data-added:\s*([^\n]+)/i);
       
@@ -104,6 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         result.push({
           code: code,
+          description: descriptionMatch ? descriptionMatch[1].trim() : "",
           version: version,
           date: dateStr,
           timestamp: timestamp,
