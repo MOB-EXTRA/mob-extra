@@ -404,15 +404,42 @@
     return grid;
   }
 
-  loadConfig()
-    .then(({ data, repository }) => render(data, repository))
-    .catch(error => {
-      console.error('Unable to render the test build hub:', error);
-      root.setAttribute('aria-busy', 'false');
-      root.replaceChildren(
-        element('span', 'small-label', 'LIVE TEST BUILD STATUS'),
-        element('h2', '', 'Status unavailable'),
-        element('p', '', 'We couldn’t load the test build information. Please reload the page and try again.')
-      );
-    });
+  function loadData() {
+    root.setAttribute('aria-busy', 'true');
+    root.innerHTML = `
+      <span class="small-label">LIVE TEST BUILD STATUS</span>
+      <h2>Loading test build status…</h2>
+      <p class="visually-hidden" role="status">Connecting to the shared test build sources…</p>
+      <div class="data-loading-skeleton" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    `;
+
+    loadConfig()
+      .then(({ data, repository }) => render(data, repository))
+      .catch(error => {
+        console.error('Unable to render the test build hub:', error);
+        root.setAttribute('aria-busy', 'false');
+        root.replaceChildren();
+
+        const errorPanel = element('div', 'data-fetch-error');
+        errorPanel.setAttribute('role', 'alert');
+        errorPanel.append(
+          element('i', 'fa-solid fa-circle-exclamation'),
+          element('strong', '', 'Test build status unavailable'),
+          element('p', '', 'The shared test-build sources could not be reached. Try refreshing the data.')
+        );
+        const refresh = element('button', 'button button-danger', 'Refresh test build');
+        refresh.type = 'button';
+        refresh.addEventListener('click', loadData);
+        refresh.prepend(element('i', 'fa-solid fa-arrows-rotate'));
+        errorPanel.append(refresh);
+        root.append(
+          element('span', 'small-label', 'LIVE TEST BUILD STATUS'),
+          errorPanel
+        );
+      });
+  }
+
+  loadData();
 })();

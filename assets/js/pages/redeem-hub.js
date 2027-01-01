@@ -311,69 +311,75 @@
   // 8. INITIALIZE DATA LOADING
   // ==================================================
 
-  listRoot.innerHTML = `
-    <p class="visually-hidden" role="status">
-      Connecting to the shared code source…
-    </p>
-    <div class="data-loading-skeleton" aria-hidden="true">
-      <span></span><span></span><span></span>
-    </div>
-  `;
-  listRoot.setAttribute("aria-busy", "true");
+  function setLoadingState() {
+    isLoading = true;
+    listRoot.innerHTML = `
+      <p class="visually-hidden" role="status">
+        Connecting to the shared code source…
+      </p>
+      <div class="data-loading-skeleton" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    `;
+    listRoot.setAttribute("aria-busy", "true");
 
-  if (sourceLabel) {
-    sourceLabel.textContent = `Checking ${config.name} shared sources…`;
+    if (sourceLabel) {
+      sourceLabel.textContent = `Checking ${config.name} shared sources…`;
+    }
+
+    if (countLabel) {
+      countLabel.textContent = "Loading code count…";
+    }
   }
 
-  if (countLabel) {
-    countLabel.textContent = "Loading code count…";
+  function loadData() {
+    setLoadingState();
+
+    loadSource()
+      .then((result) => {
+        codes = result.entries;
+        renderVersionFilters();
+        isLoading = false;
+        listRoot.setAttribute("aria-busy", "false");
+
+        if (sourceLabel) {
+          sourceLabel.textContent = `Live data · ${result.source}`;
+        }
+
+        console.info(
+          `[Redeem Hub] ${config.name}: Loaded ${codes.length} codes from ${result.source}.`,
+        );
+
+        render();
+      })
+      .catch((error) => {
+        isLoading = false;
+        listRoot.setAttribute("aria-busy", "false");
+        console.error(`[Redeem Hub] ${config.name} failed to load:`, error);
+
+        if (sourceLabel) {
+          sourceLabel.textContent = "Shared sources are currently unavailable";
+        }
+
+        if (countLabel) {
+          countLabel.textContent = "Unable to load code count.";
+        }
+
+        listRoot.innerHTML = `
+          <div class="data-fetch-error" role="alert">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <strong>We couldn’t load the shared code sources.</strong>
+            <p>The repositories may be temporarily unavailable. Try refreshing the data.</p>
+            <button class="button button-danger" type="button" data-retry-data>
+              <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+              Refresh codes
+            </button>
+          </div>
+        `;
+      });
   }
 
-  loadSource()
-    // ----------------------------------------------
-    // SUCCESS
-    // ----------------------------------------------
-
-    .then((result) => {
-      codes = result.entries;
-      renderVersionFilters();
-      isLoading = false;
-      listRoot.setAttribute("aria-busy", "false");
-
-      if (sourceLabel) {
-        sourceLabel.textContent = `Live data · ${result.source}`;
-      }
-
-      console.info(
-        `[Redeem Hub] ${config.name}: Loaded ${codes.length} codes from ${result.source}.`,
-      );
-
-      render();
-    })
-
-    // ----------------------------------------------
-    // ALL REPOSITORIES FAILED
-    // ----------------------------------------------
-
-    .catch((error) => {
-      isLoading = false;
-      listRoot.setAttribute("aria-busy", "false");
-      console.error(`[Redeem Hub] ${config.name} failed to load:`, error);
-
-      if (sourceLabel) {
-        sourceLabel.textContent = "Shared sources are currently unavailable";
-      }
-
-      if (countLabel) {
-        countLabel.textContent = "Unable to load code count.";
-      }
-
-      listRoot.innerHTML = `
-        <div class="no-codes">
-          We couldn’t load the shared code sources. Please reload the page and try again.
-        </div>
-      `;
-    });
+  loadData();
 
   // ==================================================
   // 9. SEARCH
@@ -411,6 +417,11 @@
   // ==================================================
 
   listRoot.addEventListener("click", async (event) => {
+    if (event.target.closest("[data-retry-data]")) {
+      loadData();
+      return;
+    }
+
     const copyButton = event.target.closest("[data-copy]");
 
     if (!copyButton) return;
